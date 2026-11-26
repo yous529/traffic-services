@@ -33,7 +33,7 @@ const config = loadConfig();
 if (config.NODE_ENV === 'production') throw new Error('Refusing to seed a production database');
 configureDates(config.BUSINESS_TZ);
 
-const db = createDb(config.DATABASE_URL);
+const db = createDb(config.DATABASE_URL, config.DATABASE_CA_CERT);
 const RANDOM_PASSWORDS = process.env.SEED_PASSWORDS === 'random';
 const CREDENTIALS_FILE = process.env.SEED_CREDENTIALS_FILE;
 if (RANDOM_PASSWORDS && !CREDENTIALS_FILE) throw new Error('SEED_PASSWORDS=random needs SEED_CREDENTIALS_FILE (a path outside the repository)');

@@ -12,7 +12,7 @@
 
 **التكلفة:** صفر.
 - **Render** (الخادم، الخطة المجانية): ينام بعد 15 دقيقة دون زيارات، وأول فتح بعدها يأخذ قرابة دقيقة.
-- **Neon** (قاعدة البيانات، الخطة المجانية): لا تنتهي صلاحيتها.
+- **Aiven** أو **Neon** (قاعدة البيانات، الخطة المجانية).
 
 > قبل المناقشة بدقائق افتح الرابط مرة ليستيقظ الخادم.
 
@@ -24,23 +24,30 @@
 2. أنشئ مستودعاً جديداً **خاصاً (Private)**، مثلاً `traffic-services`، دون README.
 3. ارفع المشروع إليه. ملف `.gitignore` يستبعد الأسرار (`.env`) ومجلدات `node_modules` والبناء.
 
-## الخطوة 2: قاعدة البيانات على Neon
+## الخطوة 2: قاعدة البيانات (Aiven)
 
-1. أنشئ حساباً في <https://neon.tech>، ثم مشروعاً جديداً:
-   - الإصدار: PostgreSQL 17 أو 18.
-   - المنطقة: **Frankfurt** (الأقرب لليبيا).
-2. من صفحة **Connection Details** انسخ رابط الاتصال. شكله:
-   `postgresql://USER:PASSWORD@ep-xxxx.eu-central-1.aws.neon.tech/neondb?sslmode=require`
-3. **احتفظ بالرابط سراً، فهو يحتوي كلمة مرور القاعدة.**
+1. أنشئ حساباً في <https://aiven.io> (يمكن الدخول بحساب GitHub أو Google).
+2. **Create service** ← **PostgreSQL** ← الخطة **Free**.
+   - اختر أقرب منطقة متاحة لأوروبا، مثل Frankfurt أو Amsterdam.
+   - **سجّل اسم المنطقة**: يجب أن يكون الخادم على Render في منطقة قريبة منها (الخطوة 3).
+3. انتظر حتى تصبح حالة الخدمة **Running** (دقيقتان تقريباً).
+4. من صفحة الخدمة ← **Overview** ← **Connection information**:
+   - **Service URI:** انسخه. شكله `postgres://avnadmin:PASSWORD@xxxx.aivencloud.com:12345/defaultdb?sslmode=require`
+   - **CA certificate:** اضغط **Show** ثم انسخ النص كاملاً، من `-----BEGIN CERTIFICATE-----` إلى `-----END CERTIFICATE-----`.
+5. **لا ترسل الـURI ولا تضعه في GitHub**، فهو يحتوي كلمة مرور القاعدة. الشهادة ليست سرية.
+
+> لماذا الشهادة؟ Aiven يوقّع اتصال القاعدة بشهادة من جهته هو، لا من جهة عامة. الخادم يتحقق منها حتى يبقى الاتصال مشفّراً وموثوقاً. مع Neon لا حاجة لها: اترك `DATABASE_CA_CERT` فارغاً.
 
 ## الخطوة 3: الخادم على Render
 
 1. أنشئ حساباً في <https://render.com> (يمكن الدخول بحساب GitHub).
 2. اختر **New → Blueprint**، ثم اختر المستودع. سيقرأ Render ملف `render.yaml` ويطلب قيمتين:
-   - `DATABASE_URL`: رابط Neon من الخطوة 2.
+   - `DATABASE_URL`: الـService URI من الخطوة 2.
+   - `DATABASE_CA_CERT`: نص الشهادة من الخطوة 2، كما هو بكل أسطره.
    - `PUBLIC_URL`: رابط الخدمة نفسها، مثل `https://traffic-services.onrender.com`. يظهر في أعلى صفحة الخدمة. إن لم يكن معروفاً بعد، ضع أي قيمة ثم صحّحها من **Environment** بعد الإنشاء.
 3. `JWT_SECRET` و`QR_SECRET` يولّدهما Render تلقائياً بقيم عشوائية.
-4. يبني Render المشروع ويطبّق ترحيلات قاعدة البيانات. البناء يأخذ 5–10 دقائق.
+4. **المنطقة:** `render.yaml` يضع الخادم في `frankfurt`. إن كانت قاعدتك في منطقة بعيدة (أمريكا مثلاً)، غيّر `region` إلى الأقرب منها: `oregon` أو `ohio` أو `virginia` أو `frankfurt` أو `singapore`. كل صفحة تنفّذ عدة استعلامات، والمسافة تضاعف البطء.
+5. يبني Render المشروع ويطبّق ترحيلات قاعدة البيانات. البناء يأخذ 5–10 دقائق.
 
 ## الخطوة 4: تعبئة البيانات التجريبية بكلمات مرور قوية
 
@@ -49,7 +56,13 @@
 في PowerShell داخل مجلد `backend`:
 
 ```powershell
-$env:DATABASE_URL = "<رابط Neon>"
+$env:DATABASE_URL = "<الـService URI>"
+```
+
+مع Aiven فقط: احفظ الشهادة في ملف `C:\src\aiven-ca.pem`، ثم:
+
+```powershell
+$env:DATABASE_CA_CERT = Get-Content C:\src\aiven-ca.pem -Raw
 ```
 
 ```powershell

@@ -7,9 +7,23 @@ export type Db = PrismaClient;
 export type Tx = Prisma.TransactionClient;
 export type DbOrTx = PrismaClient | Prisma.TransactionClient;
 
-/** One pool per process, sized for a single small API node (see DESIGN.md, capacity). */
-export function createDb(databaseUrl: string): PrismaClient {
-  const adapter = new PrismaPg({ connectionString: databaseUrl, max: 10, connectionTimeoutMillis: 5_000 });
+/**
+ * One pool per process, sized for a single small API node (see DESIGN.md, capacity).
+ *
+ * `caCert` (PEM) is for providers whose server certificate is signed by their own CA
+ * (Aiven): TLS stays on and the certificate is verified against that CA. The URL's
+ * `sslmode` is dropped then, because node-postgres would let it override this setting.
+ */
+export function createDb(databaseUrl: string, caCert?: string): PrismaClient {
+  let connectionString = databaseUrl;
+  let ssl: { ca: string; rejectUnauthorized: true } | undefined;
+  if (caCert) {
+    const url = new URL(databaseUrl);
+    for (const key of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey', 'channel_binding']) url.searchParams.delete(key);
+    connectionString = url.toString();
+    ssl = { ca: caCert.replace(/\\n/g, '\n'), rejectUnauthorized: true };
+  }
+  const adapter = new PrismaPg({ connectionString, ...(ssl ? { ssl } : {}), max: 10, connectionTimeoutMillis: 10_000 });
   return new PrismaClient({ adapter });
 }
 

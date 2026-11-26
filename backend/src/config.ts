@@ -17,6 +17,11 @@ const schema = z.object({
   BUSINESS_TZ: z.string().default('Africa/Tripoli'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   SCHEDULER: z.enum(['on', 'off']).default('on'),
+  /** PEM of the database provider's CA (Aiven: Overview → CA certificate). `\n` escapes are accepted. */
+  DATABASE_CA_CERT: z
+    .string()
+    .optional()
+    .transform((v) => (v && v.trim() ? v.trim() : undefined)),
   /** Folder with the built web apps (admin/, citizen/, officer/); served when it exists. */
   PUBLIC_DIR: z.string().default('public'),
   /** `true` behind one reverse proxy (Render, Railway…), so rate limits see the real client IP. */

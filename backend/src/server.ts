@@ -14,7 +14,7 @@ try {
 
 const config = loadConfig();
 configureDates(config.BUSINESS_TZ);
-const db = createDb(config.DATABASE_URL);
+const db = createDb(config.DATABASE_URL, config.DATABASE_CA_CERT);
 const files = new FileStore(config.JWT_SECRET, config.PUBLIC_URL);
 const app = await buildApp({ config, db, tokens: new TokenService(config.JWT_SECRET), files });
 
