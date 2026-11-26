@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الخدمات المرورية الرقمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0B6B57; --primary-dark: #08503F; --police: #0F2A43; --accent: #C8A24B;
+      --bg: #F6F8F7; --surface: #FFFFFF; --text: #1B2420; --muted: #5C6B66; --border: #DDE3E1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; display: flex; flex-direction: column; align-items: center; }
+    header { width: 100%; background: var(--primary); color: #fff; padding: 40px 16px 72px; text-align: center; }
+    .emblem { width: 56px; height: 56px; border-radius: 14px; background: rgba(255,255,255,.14); display: grid; place-items: center; margin: 0 auto 16px; }
+    .kicker { margin: 0; opacity: .85; font-size: 14px; }
+    h1 { margin: 6px 0 0; font-size: 28px; font-weight: 700; }
+    main { width: 100%; max-width: 960px; padding: 0 16px 48px; margin-top: -40px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    a.card { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 24px; text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+    a.card:hover, a.card:focus-visible { border-color: var(--primary); transform: translateY(-2px); outline: none; }
+    .icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; margin-bottom: 4px; }
+    .card h2 { margin: 0; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .go { margin-top: auto; padding-top: 8px; color: var(--primary); font-weight: 600; font-size: 14px; }
+    footer { color: var(--muted); font-size: 13px; padding: 0 16px 32px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="emblem" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
+    <p class="kicker">دولة ليبيا</p>
+    <h1>منظومة الخدمات المرورية الرقمية</h1>
+  </header>
+  <main>
+    <a class="card" href="/citizen/">
+      <span class="icon" style="background: var(--primary)" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+      </span>
+      <h2>تطبيق المواطن</h2>
+      <p>طلب رخصة جديدة أو تجديدها، ومتابعة الطلبات والامتحانات، والمخالفات وسدادها، والإبلاغ عن حادث.</p>
+      <span class="go">فتح التطبيق ←</span>
+    </a>
+    <a class="card" href="/officer/">
+      <span class="icon" style="background: var(--police)" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m12 8 1.2 2.4 2.8.4-2 2 .5 2.7L12 14.2l-2.5 1.3.5-2.7-2-2 2.8-.4z"/></svg>
+      </span>
+      <h2>تطبيق رجل المرور</h2>
+      <p>الاستعلام عن الرخص بمسح رمز QR أو بالرقم، وتسجيل المخالفات، ومعالجة البلاغات الواردة.</p>
+      <span class="go">فتح التطبيق ←</span>
+    </a>
+    <a class="card" href="/admin/">
+      <span class="icon" style="background: var(--primary-dark)" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      </span>
+      <h2>المنصة الإدارية</h2>
+      <p>اعتماد الحسابات، ومراجعة طلبات الرخص، وإدارة الامتحانات والإصدار، والبلاغات والتقارير. للموظفين المخوّلين فقط.</p>
+      <span class="go">فتح المنصة ←</span>
+    </a>
+  </main>
+  <footer>مشروع تخرج • نسخة تجريبية ببيانات وهمية</footer>
+</body>
+</html>

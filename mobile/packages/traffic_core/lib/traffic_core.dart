@@ -1,0 +1,32 @@
+/// Shared design system, models and data layer for the citizen and police flavours.
+library;
+
+export 'l10n/gen/app_localizations.dart';
+export 'src/data/device_services.dart';
+export 'src/data/errors.dart';
+export 'src/data/http/http_repositories.dart' show createHttpRepositories;
+export 'src/data/mock/mock_backend.dart';
+export 'src/data/mock/mock_config.dart';
+export 'src/data/mock/mock_police.dart';
+export 'src/data/mock/mock_repositories.dart';
+export 'src/data/repositories.dart';
+export 'src/design/flavor.dart';
+export 'src/design/flavor_scope.dart';
+export 'src/design/theme.dart';
+export 'src/design/tokens.dart';
+export 'src/domain/enums.dart';
+export 'src/domain/models.dart';
+export 'src/domain/police_models.dart';
+export 'src/domain/status_map.dart';
+export 'src/util/clock.dart';
+export 'src/util/format.dart';
+export 'src/util/geo.dart';
+export 'src/util/validation.dart';
+export 'src/widgets/buttons.dart';
+export 'src/widgets/choice_tile.dart';
+export 'src/widgets/dialogs.dart';
+export 'src/widgets/display.dart';
+export 'src/widgets/fields.dart';
+export 'src/widgets/file_upload_card.dart';
+export 'src/widgets/license_card.dart';
+export 'src/widgets/system_states.dart';

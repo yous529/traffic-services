@@ -1,0 +1,42 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Secrets and local data — never commit
+.env
+.env.local
+.env.*
+!.env.example
+!admin/.env.api
+!admin/.env.deploy
+*.local
+*credentials*.txt
+backend/storage/
+
+# Generated code (rebuilt on deploy)
+backend/src/generated/
+
+# Admin web build is produced on the server by `npm run build:deploy`
+backend/public/admin/
+
+# Flutter web builds are committed (the host has no Flutter SDK), except
+# CanvasKit, which the apps load from Google's CDN at runtime.
+backend/public/*/canvaskit/
+backend/public/**/*.map
+
+# Flutter / Dart
+mobile/**/.dart_tool/
+mobile/**/build/
+mobile/**/.flutter-plugins
+mobile/**/.flutter-plugins-dependencies
+mobile/**/ephemeral/
+mobile/app/test_screenshots/failures/
+
+# Editors / OS
+.idea/
+.vscode/
+*.log
+Thumbs.db
+.DS_Store

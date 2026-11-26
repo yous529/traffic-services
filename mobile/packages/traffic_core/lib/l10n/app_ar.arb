@@ -1,0 +1,696 @@
+{
+  "@@locale": "ar",
+  "appStateLine": "دولة ليبيا • الخدمات المرورية الرقمية",
+  "citizenAppTitle": "تطبيق المواطن",
+  "logoLabel": "شعار الخدمات المرورية",
+  "currency": "{amount} د.ل",
+  "@currency": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "am": "ص",
+  "pm": "م",
+  "commonRetry": "إعادة المحاولة",
+  "commonCancel": "إلغاء",
+  "commonConfirm": "تأكيد",
+  "commonNext": "التالي",
+  "commonBack": "رجوع",
+  "commonSave": "حفظ",
+  "commonClose": "إغلاق",
+  "commonDone": "تم",
+  "commonLoading": "جارٍ التحميل",
+  "commonOptional": "اختياري",
+  "commonEdit": "تعديل",
+  "commonNone": "—",
+  "commonYes": "نعم",
+  "commonNo": "لا",
+  "stepOf": "الخطوة {current} من {total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stepDone": "مكتملة",
+  "stepCurrent": "الحالية",
+  "stepUpcoming": "قادمة",
+  "systemEmptyTitle": "لا توجد بيانات",
+  "systemEmptyBody": "لا توجد عناصر لعرضها حالياً.",
+  "systemErrorTitle": "حدث خطأ غير متوقع",
+  "systemErrorBody": "تعذّر إكمال العملية. حاول مرة أخرى.",
+  "systemOfflineTitle": "تعذّر الاتصال",
+  "systemOfflineBody": "تحقق من اتصالك بالإنترنت ثم أعد المحاولة.",
+  "actionFailed": "تعذّر تنفيذ العملية. حاول مرة أخرى.",
+  "toastSuccess": "نجاح",
+  "toastWarning": "تنبيه",
+  "toastError": "خطأ",
+  "vRequired": "هذا الحقل مطلوب",
+  "vNationalId": "الرقم الوطني 12 رقماً ويبدأ بـ 1 أو 2",
+  "vPhone": "رقم الهاتف 10 أرقام ويبدأ بـ 09",
+  "vPassword": "كلمة المرور 8 أحرف على الأقل وتحتوي حرفاً ورقماً",
+  "vPasswordMatch": "كلمتا المرور غير متطابقتين",
+  "vOtp": "رمز التحقق 6 أرقام",
+  "vDate": "اختر التاريخ",
+  "vFutureDate": "لا يمكن أن يكون التاريخ في المستقبل",
+  "vDescriptionShort": "اكتب وصفاً لا يقل عن 10 أحرف",
+  "fieldNameOrPhone": "الاسم الرباعي أو رقم الهاتف",
+  "fieldPassword": "كلمة المرور",
+  "fieldPasswordConfirm": "تأكيد كلمة المرور",
+  "fieldNewPassword": "كلمة المرور الجديدة",
+  "fieldCurrentPassword": "كلمة المرور الحالية",
+  "fieldFirstName": "الاسم",
+  "fieldFatherName": "اسم الأب",
+  "fieldGrandfatherName": "اسم الجد",
+  "fieldFamilyName": "اللقب",
+  "fieldNationalId": "الرقم الوطني",
+  "fieldPhone": "رقم الهاتف",
+  "fieldBirthDate": "تاريخ الميلاد",
+  "fieldCity": "مكان الإقامة",
+  "fieldGenderDerived": "الجنس: {gender}",
+  "@fieldGenderDerived": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "genderPending": "يُحدَّد من الرقم الوطني",
+  "fieldOtp": "رمز التحقق",
+  "dateHint": "25/11/2026",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "pickDate": "اختيار التاريخ",
+  "genderMale": "ذكر",
+  "genderFemale": "أنثى",
+  "genderLabel": "الجنس",
+  "requestDate": "تاريخ الطلب",
+  "loginButton": "تسجيل الدخول",
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "createAccount": "إنشاء حساب",
+  "showLicense": "إبراز رخصة القيادة",
+  "loginInvalid": "بيانات الدخول غير صحيحة. المحاولات المتبقية: {count}",
+  "@loginInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "loginLocked": "تم إيقاف الدخول مؤقتاً بسبب كثرة المحاولات. حاول بعد {time}",
+  "@loginLocked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "loginNeedsPhone": "يوجد أكثر من حساب بهذا الاسم. أدخل رقم الهاتف للمتابعة.",
+  "loginSuspended": "هذا الحساب موقوف. تواصل مع الإدارة.",
+  "registerTitle": "إنشاء حساب",
+  "registerSectionName": "الاسم الرباعي",
+  "registerSectionDetails": "البيانات الشخصية",
+  "registerSectionPassword": "كلمة المرور",
+  "registerSubmit": "إرسال طلب إنشاء الحساب",
+  "registerDuplicate": "يوجد حساب مسجّل بهذا الرقم الوطني أو رقم الهاتف.",
+  "pendingTitle": "بانتظار الاعتماد",
+  "pendingBody": "تم استلام طلبك وهو قيد المراجعة من الإدارة. ستصلك رسالة نصية عند اعتماد الحساب.",
+  "requestNumberLabel": "رقم الطلب",
+  "backToLogin": "العودة لتسجيل الدخول",
+  "rejectedTitle": "تم رفض طلب الحساب",
+  "rejectedReasonLabel": "سبب الرفض",
+  "contactAdmin": "تواصل مع الإدارة",
+  "forgotTitle": "استعادة كلمة المرور",
+  "forgotStepPhone": "رقم الهاتف",
+  "forgotStepOtp": "رمز التحقق",
+  "forgotStepPassword": "كلمة مرور جديدة",
+  "forgotSendCode": "إرسال الرمز",
+  "forgotCodeSent": "أرسلنا رمز التحقق إلى {phone}",
+  "@forgotCodeSent": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "resendIn": "إعادة الإرسال بعد {seconds} ثانية",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "resendCode": "إعادة إرسال الرمز",
+  "codeResent": "تم إرسال رمز جديد.",
+  "forgotVerify": "تحقق",
+  "forgotWrongCode": "رمز التحقق غير صحيح",
+  "forgotDone": "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
+  "forgotUnknownPhone": "لا يوجد حساب مسجّل بهذا الرقم",
+  "displayTitle": "رخصة القيادة",
+  "displayEmpty": "لا توجد رخصة محفوظة على هذا الجهاز. سجّل الدخول مرة واحدة لتنزيل رخصتك.",
+  "licenseHolder": "صاحب الرخصة",
+  "licenseNo": "رقم الرخصة",
+  "licenseCategory": "الفئة",
+  "licenseIssueDate": "تاريخ الإصدار",
+  "licenseExpiryDate": "تاريخ الانتهاء",
+  "licenseCardTitle": "رخصة قيادة رقمية",
+  "licenseQrLabel": "رمز التحقق من الرخصة {number}",
+  "@licenseQrLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "licensePageIndicator": "الرخصة {current} من {total}",
+  "@licensePageIndicator": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "personalPhoto": "الصورة الشخصية",
+  "swipeHint": "اسحب للتبديل بين الرخص",
+  "tabHome": "الرئيسية",
+  "tabRequests": "طلباتي",
+  "tabViolations": "المخالفات",
+  "tabRecords": "رخصي وسجلاتي",
+  "tabAccount": "حسابي",
+  "notifications": "الإشعارات",
+  "notificationsUnread": "الإشعارات، {count} غير مقروءة",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "greeting": "مرحباً، {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activeRequestTitle": "الطلب النشط",
+  "track": "تتبع",
+  "noActiveRequest": "لا يوجد طلب نشط حالياً.",
+  "servicesTitle": "الخدمات",
+  "serviceNew": "رخصة جديدة",
+  "serviceRenewal": "تجديد رخصة",
+  "serviceConversion": "تحويل رخصة ورقية",
+  "serviceExams": "مواعيد الامتحانات",
+  "serviceLaws": "قوانين المرور",
+  "serviceViolations": "المخالفات",
+  "reportIncident": "الإبلاغ عن حادث",
+  "unpaidAlert": "لديك مخالفات غير مدفوعة بإجمالي {amount}",
+  "@unpaidAlert": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "viewViolations": "عرض المخالفات",
+  "requestProgress": "المرحلة {current} من {total}",
+  "@requestProgress": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "typeNew": "إصدار رخصة جديدة",
+  "typeRenewal": "تجديد رخصة",
+  "typeConversion": "تحويل رخصة ورقية إلى رقمية",
+  "categoryA": "A — مركبة خاصة",
+  "categoryB": "B — نقل خفيف",
+  "statusUnderReview": "قيد المراجعة",
+  "statusRejected": "مرفوض",
+  "statusEyeScheduled": "موعد امتحان النظر محدد",
+  "statusEyeFailed": "راسب في امتحان النظر",
+  "statusDrivingScheduled": "موعد امتحان القيادة محدد",
+  "statusDrivingFailed": "راسب في امتحان القيادة",
+  "statusAwaitingIssuance": "بانتظار الإصدار",
+  "statusIssued": "مصدرة",
+  "statusActivated": "مفعّلة",
+  "fileIdOrPassport": "جواز السفر أو البطاقة الشخصية",
+  "fileBirthCert": "شهادة الميلاد",
+  "fileResidenceCert": "شهادة الإقامة",
+  "filePersonalPhoto": "صورة شخصية",
+  "fileCriminalCert": "شهادة الحالة الجنائية",
+  "filePaperLicense": "صورة الرخصة الورقية",
+  "examEye": "امتحان النظر",
+  "examDriving": "امتحان القيادة",
+  "resultPass": "ناجح",
+  "resultFail": "راسب",
+  "resultAbsent": "غائب",
+  "docActive": "سارية",
+  "docExpired": "منتهية",
+  "docReplaced": "مستبدلة",
+  "docSuspended": "موقوفة",
+  "violationUnpaid": "غير مدفوعة",
+  "violationPaid": "مدفوعة",
+  "accountPending": "بانتظار الاعتماد",
+  "accountActive": "معتمد",
+  "accountRejected": "مرفوض",
+  "accountSuspended": "موقوف",
+  "incidentNew": "جديد",
+  "incidentInProgress": "قيد المعالجة",
+  "incidentClosed": "مغلق",
+  "wizardTitle": "طلب رخصة",
+  "wizardStepType": "النوع والفئة",
+  "wizardStepPersonal": "البيانات الشخصية",
+  "wizardStepDocuments": "المستندات",
+  "wizardStepReview": "المراجعة",
+  "requestTypeLabel": "نوع الطلب",
+  "categoryLabel": "الفئة",
+  "renewLicenseLabel": "الرخصة المراد تجديدها",
+  "categoryAgeReason": "يجب أن يكون عمرك {age} سنة على الأقل لهذه الفئة",
+  "@categoryAgeReason": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryHasOpenRequest": "لديك طلب قائم لهذه الفئة",
+  "categoryHasLicense": "لديك رخصة من هذه الفئة؛ اختر «تجديد رخصة» عند الحاجة",
+  "categoryNoLicense": "لا تملك رخصة من هذه الفئة لتجديدها",
+  "selectCategoryError": "اختر فئة متاحة",
+  "personalReadOnlyNote": "البيانات التالية من حسابك ولا يمكن تعديلها هنا.",
+  "passportNameTitle": "الاسم الرباعي كما في جواز السفر",
+  "contactPhone": "رقم الهاتف للتواصل",
+  "docsHint": "ارفع كل مستند على حدة: صورة أو ملف مستند بحجم لا يتجاوز 5 ميغابايت.",
+  "docIssueDate": "تاريخ الصدور",
+  "docCertNumber": "رقم الشهادة",
+  "birthCertExpired": "شهادة الميلاد صادرة منذ أكثر من سنة",
+  "criminalCertExpired": "شهادة الحالة الجنائية صادرة منذ أكثر من 6 أشهر",
+  "docMissing": "يجب رفع هذا المستند",
+  "uploadEmpty": "اضغط لاختيار ملف أو التقاط صورة",
+  "uploadChoose": "اختيار ملف",
+  "uploading": "جارٍ الرفع {percent}%",
+  "@uploading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "uploaded": "تم الرفع",
+  "uploadRejected": "مرفوض",
+  "uploadFailed": "فشل الرفع",
+  "uploadReplace": "استبدال",
+  "uploadTooLarge": "حجم الملف أكبر من 5 ميغابايت",
+  "uploadBadType": "صيغة الملف غير مدعومة",
+  "uploadPreview": "معاينة {name}",
+  "@uploadPreview": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTitle": "راجع بياناتك قبل الإرسال",
+  "submitRequest": "إرسال الطلب",
+  "requestSubmittedTitle": "تم إرسال طلبك",
+  "requestSubmittedBody": "سيُراجع طلبك من الإدارة وتصلك رسالة نصية بالنتيجة.",
+  "trackRequest": "تتبع الطلب",
+  "backHome": "العودة للرئيسية",
+  "resubmitTitle": "تصحيح وإعادة الإرسال",
+  "documentsCount": "{count} مستندات مرفوعة",
+  "@documentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "conversionTitle": "تحويل رخصة ورقية",
+  "convStepData": "بيانات الرخصة",
+  "convStepPhoto": "صورة الرخصة",
+  "convStepReview": "المراجعة",
+  "paperLicenseNumber": "رقم الرخصة الورقية",
+  "photoGuideTitle": "إرشادات التصوير",
+  "photoGuide1": "صوّر الرخصة في إضاءة جيدة",
+  "photoGuide2": "تجنّب الانعكاس والظلال على الرخصة",
+  "photoGuide3": "تأكد من ظهور كل البيانات بوضوح",
+  "paperPhotoRequired": "صورة الرخصة الورقية إلزامية",
+  "filterAll": "الكل",
+  "filterUnderReview": "قيد المراجعة",
+  "filterAccepted": "مقبولة",
+  "filterRejected": "مرفوضة",
+  "filterIssued": "مصدرة",
+  "requestsEmpty": "لا توجد طلبات في هذا التصنيف.",
+  "requestNoValue": "طلب رقم {number}",
+  "@requestNoValue": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingTitle": "تتبع الطلب",
+  "rejectionCardTitle": "سبب الرفض",
+  "fixAndResubmit": "تصحيح وإعادة الإرسال",
+  "issueOn": "ستصدر رخصتك بتاريخ {date}",
+  "@issueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "countdown": "متبقٍ {days} يوم و{hours} ساعة",
+  "@countdown": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "examsTitle": "مواعيد الامتحانات",
+  "examNotSet": "لم يُحدد بعد",
+  "examScheduled": "محدد",
+  "examScheduledAt": "{date} الساعة {time}",
+  "@examScheduledAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "examCenter": "المركز: {center}",
+  "@examCenter": {
+    "placeholders": {
+      "center": {
+        "type": "String"
+      }
+    }
+  },
+  "examCountdown": "بعد {days} يوم و{hours} ساعة",
+  "@examCountdown": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "examToday": "اليوم",
+  "examFailedNote": "يمكن تحديد موعد إعادة بعد {days} أيام من الإدارة.",
+  "@examFailedNote": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "examAbsentNote": "سُجّل غيابك عن الامتحان. يمكن تحديد موعد جديد بعد {days} أيام من الإدارة.",
+  "@examAbsentNote": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "drivingAutoNote": "يُحدَّد موعد امتحان القيادة تلقائياً بعد النجاح في امتحان النظر.",
+  "examsNoRequest": "لا يوجد طلب رخصة جديدة يتطلب امتحانات حالياً.",
+  "examsForRequest": "الطلب رقم {number} — {category}",
+  "@examsForRequest": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "violationsTitle": "المخالفات",
+  "totalDue": "إجمالي المستحق",
+  "violationsEmpty": "لا توجد مخالفات مسجلة عليك.",
+  "violationDetails": "تفاصيل المخالفة",
+  "violationNo": "رقم المخالفة",
+  "violationType": "نوع المخالفة",
+  "lawArticle": "المادة القانونية",
+  "articleLabel": "المادة {number}",
+  "@articleLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "dateTime": "التاريخ والوقت",
+  "location": "الموقع",
+  "amount": "المبلغ",
+  "payNow": "دفع المخالفة",
+  "paymentSummary": "ملخص الدفع",
+  "paymentConfirmTitle": "تأكيد الدفع",
+  "paymentConfirmBody": "سيتم خصم {amount} لسداد المخالفة رقم {number}.",
+  "@paymentConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSuccess": "تم الدفع بنجاح",
+  "receiptNo": "رقم الإيصال",
+  "paymentFailed": "تعذّر إتمام الدفع",
+  "paymentNoCharge": "لم يتم خصم أي مبلغ.",
+  "goToPayment": "متابعة إلى الدفع",
+  "incidentTitle": "الإبلاغ عن حادث",
+  "incStepLocation": "الموقع",
+  "incStepDetails": "التفاصيل",
+  "incStepReview": "المراجعة",
+  "mapHint": "اسحب الدبوس إلى موقع الحادث",
+  "myLocation": "موقعي الحالي",
+  "locationPin": "موقع الحادث، اسحب لتغييره",
+  "incidentDescription": "وصف الحادث",
+  "hasInjuries": "يوجد مصابون",
+  "attachPhotos": "إرفاق صور (حتى 5)",
+  "addPhoto": "إضافة صورة",
+  "removePhoto": "حذف الصورة {index}",
+  "@removePhoto": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyBanner": "إذا كان هناك خطر على الحياة اتصل بالطوارئ فوراً.",
+  "callEmergency": "اتصال بالطوارئ {number}",
+  "@callEmergency": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "sendReport": "إرسال البلاغ",
+  "incidentSentTitle": "تم إرسال البلاغ",
+  "incidentNo": "رقم البلاغ",
+  "coordinates": "الإحداثيات",
+  "photosCount": "عدد الصور: {count}",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentSentBody": "تم تحويل بلاغك إلى أقرب وحدة مرور.",
+  "recordsLicenses": "رخصي",
+  "recordsExams": "نتائج الامتحانات",
+  "recordsReceipts": "إيصالات السداد",
+  "recordsNoLicenses": "لا توجد رخص صادرة بعد.",
+  "recordsNoExams": "لا توجد نتائج امتحانات.",
+  "recordsNoReceipts": "لا توجد إيصالات سداد.",
+  "lawsTitle": "قوانين المرور",
+  "lawsSearch": "ابحث برقم المادة أو نصها",
+  "lawsEmpty": "لا توجد مواد مطابقة.",
+  "fine": "قيمة الغرامة",
+  "articleText": "نص المادة",
+  "topicSpeed": "السرعة",
+  "topicSignals": "الإشارات والأولوية",
+  "topicDocuments": "الوثائق والتراخيص",
+  "topicSafety": "السلامة",
+  "topicParking": "الوقوف والانتظار",
+  "topicLoad": "الحمولة",
+  "notificationsEmpty": "لا توجد إشعارات.",
+  "unreadLabel": "غير مقروء",
+  "accountTitle": "حسابي",
+  "personalData": "البيانات الشخصية",
+  "changePassword": "تغيير كلمة المرور",
+  "notificationSettings": "إعدادات الإشعارات",
+  "logout": "تسجيل الخروج",
+  "logoutConfirm": "هل تريد تسجيل الخروج؟ ستبقى رخصك المحفوظة متاحة للإبراز.",
+  "passwordChanged": "تم تغيير كلمة المرور.",
+  "wrongCurrentPassword": "كلمة المرور الحالية غير صحيحة",
+  "prefRequests": "تحديثات الطلبات",
+  "prefExams": "تذكير مواعيد الامتحانات",
+  "prefViolations": "المخالفات الجديدة",
+  "prefsSaved": "تم حفظ الإعدادات.",
+  "accountStatusLabel": "حالة الحساب",
+  "devTitle": "وضع التطوير",
+  "devNormal": "طبيعي",
+  "devFail": "فرض فشل الطلبات",
+  "devOffline": "محاكاة انقطاع الاتصال",
+  "devApprove": "اعتماد الحسابات المعلّقة (وهمي)",
+  "devAdvance": "تقدّم الطلب النشط خطوة (وهمي)",
+  "devDone": "تم التنفيذ",
+  "policeAppTitle": "تطبيق رجل المرور",
+  "fieldEmployeeNo": "الرقم الوظيفي",
+  "policeLoginInvalid": "الرقم الوظيفي أو كلمة المرور غير صحيحة",
+  "quickLookup": "الاستعلام السريع",
+  "scanLicense": "مسح رمز الرخصة",
+  "lookupField": "رقم الرخصة أو الرقم الوطني",
+  "lookupAction": "استعلام",
+  "lookupEmptyQuery": "أدخل رقم الرخصة أو الرقم الوطني",
+  "cardRecordViolation": "تسجيل مخالفة",
+  "cardIncoming": "البلاغات الواردة",
+  "newCountLabel": "{count} جديد",
+  "@newCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySummary": "ملخص اليوم",
+  "summaryViolations": "المخالفات المسجلة",
+  "summaryIncidents": "البلاغات المعالجة",
+  "scanTitle": "مسح رمز الرخصة",
+  "scanGuide": "ضع رمز QR الخاص بالرخصة داخل الإطار",
+  "torchOn": "تشغيل الإضاءة",
+  "torchOff": "إطفاء الإضاءة",
+  "manualEntry": "إدخال يدوي",
+  "simulateValid": "محاكاة مسح ناجح (وضع وهمي)",
+  "simulateForged": "محاكاة مسح فاشل (وضع وهمي)",
+  "cameraUnavailable": "تعذّر تشغيل الكاميرا. استخدم الإدخال اليدوي.",
+  "lookupTitle": "نتيجة الاستعلام",
+  "resultValid": "رخصة سارية",
+  "resultExpired": "رخصة منتهية",
+  "resultSuspended": "رخصة موقوفة",
+  "resultReplaced": "رخصة مستبدلة",
+  "resultNotFound": "غير موجودة",
+  "resultInvalid": "رمز غير صالح أو مزوّر",
+  "resultNotFoundHint": "لا توجد رخصة بهذا الرقم أو الرمز.",
+  "resultInvalidHint": "لم يتم التحقق من توقيع الرمز، وقد تكون الوثيقة مزوّرة.",
+  "unpaidCount": "المخالفات غير المدفوعة",
+  "newLookup": "استعلام جديد",
+  "vStepHolder": "المخالف والمخالفة",
+  "vStepNotes": "الملاحظات",
+  "vStepReview": "المراجعة",
+  "holderSection": "صاحب الوثيقة",
+  "holderNotSelected": "ابحث عن صاحب الوثيقة برقم الرخصة أو الرقم الوطني.",
+  "changeHolder": "تغيير",
+  "plateNo": "رقم اللوحة",
+  "violationTypeLabel": "نوع المخالفة",
+  "searchViolationType": "ابحث برقم المادة أو وصف المخالفة",
+  "fineReadOnly": "قيمة الغرامة (من المادة القانونية)",
+  "locationAuto": "الموقع (يُلتقط آلياً)",
+  "locating": "جارٍ تحديد الموقع…",
+  "locationUnavailable": "تعذّر تحديد الموقع. أعد المحاولة.",
+  "officerNotes": "ملاحظات رجل المرور",
+  "confirmRecordTitle": "تأكيد تسجيل المخالفة",
+  "confirmRecordBody": "سيتم تسجيل مخالفة «{type}» بقيمة {amount} على {name}.",
+  "@confirmRecordBody": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordSubmit": "تسجيل المخالفة",
+  "violationRecordedTitle": "تم تسجيل المخالفة",
+  "selectHolderError": "اختر صاحب الوثيقة أولاً",
+  "selectTypeError": "اختر نوع المخالفة",
+  "incomingTitle": "البلاغات الواردة",
+  "incomingEmpty": "لا توجد بلاغات في هذا التصنيف.",
+  "incidentTypeAccident": "حادث مروري",
+  "distanceFromUnit": "يبعد {km} كم",
+  "@distanceFromUnit": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAgo": "منذ {minutes} دقيقة",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursAgo": "منذ {hours} ساعة",
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "injuriesBadge": "مصابون",
+  "incidentDetailsTitle": "تفاصيل البلاغ",
+  "reporter": "مقدّم البلاغ",
+  "assignedUnit": "الوحدة المكلفة",
+  "notAssigned": "لم تُسند بعد",
+  "startProcessing": "بدء المعالجة",
+  "closeIncident": "إغلاق البلاغ",
+  "closeNote": "ملاحظة الإغلاق",
+  "closeNoteRequired": "ملاحظة الإغلاق إلزامية",
+  "openInMaps": "فتح في الخرائط",
+  "incidentStarted": "بدأت معالجة البلاغ.",
+  "incidentClosedToast": "تم إغلاق البلاغ.",
+  "photoN": "الصورة {index}",
+  "@photoN": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceLabel": "المسافة",
+  "photosTitle": "الصور",
+  "employeeNo": "الرقم الوظيفي",
+  "unit": "الوحدة",
+  "logoutConfirmPolice": "هل تريد تسجيل الخروج من التطبيق؟",
+  "officerName": "الاسم"
+}

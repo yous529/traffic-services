@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    direction: rtl;
+  }
+  body {
+    @apply bg-bg font-sans text-base text-text;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Western digits everywhere (spec §0.3). */
+  body,
+  input,
+  select,
+  textarea,
+  button {
+    font-family: theme('fontFamily.sans');
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+
+/* Leaflet controls follow the RTL page but the map itself stays LTR. */
+.leaflet-container {
+  direction: ltr;
+  font-family: theme('fontFamily.sans');
+}

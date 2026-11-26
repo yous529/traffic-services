@@ -1,0 +1,104 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "admin",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "admin",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "admin-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "admin",
+        "run",
+        "dev:api"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "backend",
+        "run",
+        "dev"
+      ],
+      "port": 4000
+    },
+    {
+      "name": "citizen-web",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8090",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "mobile/app/build/web"
+      ],
+      "port": 8090
+    },
+    {
+      "name": "police-web",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8091",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "mobile/app/build/web_police"
+      ],
+      "port": 8091
+    },
+    {
+      "name": "citizen-web-api",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8092",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "mobile/app/build/web_api"
+      ],
+      "port": 8092
+    },
+    {
+      "name": "police-web-api",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8093",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "mobile/app/build/web_police_api"
+      ],
+      "port": 8093
+    },
+    {
+      "name": "prod-check",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=backend/.env",
+        "--env-file=backend/.env.prodcheck",
+        "backend/dist/server.js"
+      ],
+      "port": 4101
+    }
+  ]
+}
