@@ -5,7 +5,7 @@
 | المكوّن | الاختيار |
 |---|---|
 | اللغة والإطار | Node.js 24 + TypeScript (strict) + Fastify 5 |
-| قاعدة البيانات | PostgreSQL 18 عبر Prisma 7 (مع `@prisma/adapter-pg`) |
+| قاعدة البيانات | MySQL 8.4 عبر Prisma 7 (مع `@prisma/adapter-mariadb`). في الإنتاج: Aiven for MySQL |
 | التحقق من المدخلات | zod 4 (والمخطط نفسه يولّد توثيق OpenAPI) |
 | المصادقة | JWT (HS256) بثلاثة جماهير منفصلة: `citizen`، `officer`، `staff`. كلمات المرور مخزّنة بـ bcrypt |
 | الاختبارات | Vitest: اختبارات تكامل على قاعدة بيانات اختبار حقيقية |
@@ -14,16 +14,16 @@
 
 ## التشغيل محلياً
 
-المتطلبات: Node.js 20 أو أحدث، وPostgreSQL يعمل على `127.0.0.1:5432`.
+المتطلبات: Node.js 20 أو أحدث، وMySQL 8 يعمل على `127.0.0.1:3306`.
 
-على هذا الجهاز ثُبّت PostgreSQL 18.7 كعملية عادية، دون مثبّت ودون خدمة Windows. ملفاته في `C:\src\pgsql` وبياناته في `C:\src\pgdata`، ويستمع على 127.0.0.1 فقط.
+على هذا الجهاز ثُبّت MySQL 8.4 كعملية عادية، دون مثبّت ودون خدمة Windows. ملفاته في `C:\src\mysql` وبياناته في `C:\src\mysqldata`، ويستمع على 127.0.0.1 فقط.
 
 ```powershell
-C:\src\pgsql\bin\pg_ctl.exe -D C:\src\pgdata -l C:\src\pgdata\server.log start
+Start-Process C:\src\mysql\bin\mysqld.exe -ArgumentList "--defaults-file=C:\src\mysqldata\my.ini" -WindowStyle Hidden
 ```
 
 ```powershell
-C:\src\pgsql\bin\pg_ctl.exe -D C:\src\pgdata stop
+C:\src\mysql\bin\mysqladmin.exe --defaults-file=C:\src\mysqldata\client.ini shutdown
 ```
 
 أول مرة:

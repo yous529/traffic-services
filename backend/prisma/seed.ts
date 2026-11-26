@@ -64,11 +64,21 @@ const nameParts = (n: PersonName) => ({ firstName: n.first, fatherName: n.father
 const at = (iso: string, hour: number, minute = 0) => new Date(businessDayStart(iso).getTime() + (hour * 60 + minute) * 60_000);
 const ago = (days: number, hour = 10) => at(addDays(todayIso(), -days), hour);
 
+/** Empties every data table and resets the counters (one transaction, foreign-key checks off on its connection). */
 async function wipe() {
-  const tables = await db.$queryRaw<{ tablename: string }[]>`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
-  await db.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(', ')} RESTART IDENTITY CASCADE`);
-  for (const seq of ['account', 'request', 'violation', 'receipt', 'incident']) await db.$executeRawUnsafe(`ALTER SEQUENCE ${seq}_no_seq RESTART WITH 1`);
-  await db.$executeRawUnsafe(`ALTER SEQUENCE license_no_seq RESTART WITH 400007`);
+  await db.$transaction(
+    async (tx) => {
+      const tables = await tx.$queryRaw<{ name: string }[]>`
+        SELECT table_name AS name FROM information_schema.tables
+        WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name NOT IN ('_prisma_migrations', 'NumberSequence')`;
+      await tx.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 0');
+      for (const t of tables) await tx.$executeRawUnsafe(`DELETE FROM \`${t.name.replace(/`/g, '')}\``);
+      await tx.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 1');
+      await tx.numberSequence.updateMany({ where: { name: { not: 'license' } }, data: { value: 0 } });
+      await tx.numberSequence.update({ where: { name: 'license' }, data: { value: 400000 } });
+    },
+    { timeout: 120_000 },
+  );
 }
 
 /* --------------------------------------------------------------------- main */
@@ -346,12 +356,11 @@ async function main() {
     ),
   });
 
-  /* ---------- move sequences past the seeded numbers ---------- */
+  /* ---------- move the counters past the seeded numbers ---------- */
   const c = mock.counters;
-  for (const [seq, value] of Object.entries({ account: c.account, request: c.request, violation: c.violation, receipt: c.receipt, incident: c.incident })) {
-    await db.$executeRawUnsafe(`SELECT setval('${seq}_no_seq', ${Number(value ?? 1)})`);
+  for (const [name, value] of Object.entries({ account: c.account, request: c.request, violation: c.violation, receipt: c.receipt, incident: c.incident, license: c.license })) {
+    await db.numberSequence.update({ where: { name }, data: { value: BigInt(Number(value ?? (name === 'license' ? 400000 : 0))) } });
   }
-  await db.$executeRawUnsafe(`SELECT setval('license_no_seq', ${Number(c.license ?? 400000)})`);
 
   await seedMobileDemo(citizenHash);
 

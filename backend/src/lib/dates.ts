@@ -1,6 +1,6 @@
 /**
  * Business dates. A "date" is `YYYY-MM-DD` in the business time zone
- * (Africa/Tripoli); Postgres DATE columns hold it as UTC midnight.
+ * (Africa/Tripoli); DATE columns hold it as UTC midnight.
  */
 let businessTz = 'Africa/Tripoli';
 let offsetMs = 0;

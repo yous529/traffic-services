@@ -29,7 +29,7 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
           active: true,
           ...(topic ? { topic } : {}),
           ...(query
-            ? { OR: [{ title: { contains: query, mode: 'insensitive' } }, { text: { contains: query, mode: 'insensitive' } }, ...(number ? [{ number }] : [])] }
+            ? { OR: [{ title: { contains: query } }, { text: { contains: query } }, ...(number ? [{ number }] : [])] }
             : {}),
         },
         orderBy: { number: 'asc' },

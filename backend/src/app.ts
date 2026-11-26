@@ -86,10 +86,12 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
       if (error.code === 'P2003') return reply.status(409).send(errorBody('CONFLICT', 'reference', { details: { reason: 'FOREIGN_KEY' } }));
       if (error.code === 'P2034') return reply.status(409).send(errorBody('CONFLICT', 'retry', { details: { reason: 'WRITE_CONFLICT' } }));
     }
-    // Database starting up, shutting down or unreachable (SQLSTATE classes 08 and 57P): retryable, not a bug.
-    const sqlState = (error as { meta?: { driverAdapterError?: { cause?: { originalCode?: string } } } }).meta?.driverAdapterError?.cause?.originalCode;
-    if ((sqlState && /^(08|57P)/.test(sqlState)) || (error as { code?: string }).code === 'ECONNREFUSED') {
-      request.log.warn({ sqlState }, 'database unavailable');
+    // Database restarting or unreachable: retryable, not a bug.
+    const cause = (error as { meta?: { driverAdapterError?: { cause?: { originalCode?: unknown; code?: unknown } } } }).meta?.driverAdapterError?.cause;
+    const dbCode = String(cause?.originalCode ?? cause?.code ?? (error as { code?: string }).code ?? '');
+    const unreachable = /^(ECONNREFUSED|ECONNRESET|ETIMEDOUT|ER_GET_CONNECTION_TIMEOUT|ER_CONNECTION_TIMEOUT|PROTOCOL_CONNECTION_LOST|1040|1053|2002|2003|2006|2013|P1001|P1017|P2024)$/.test(dbCode);
+    if (unreachable || /pool timeout|retrieve a connection from pool/i.test(error.message ?? '')) {
+      request.log.warn({ dbCode }, 'database unavailable');
       return reply.status(503).header('retry-after', '5').send(errorBody('SERVICE_UNAVAILABLE', 'database unavailable, retry shortly'));
     }
     const status = error.statusCode ?? 500;

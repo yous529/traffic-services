@@ -51,7 +51,7 @@ export async function transition(
 
 /** Books a seat atomically: `booked < capacity` is checked in the same UPDATE. */
 export async function bookSlot(tx: Tx, requestId: string, slotId: string, type: ExamType): Promise<{ date: string; time: string }> {
-  const seats = await tx.$executeRaw`UPDATE "ExamSlot" SET booked = booked + 1 WHERE id = ${slotId} AND type::text = ${type} AND booked < capacity`;
+  const seats = await tx.$executeRaw`UPDATE ExamSlot SET booked = booked + 1 WHERE id = ${slotId} AND type = ${type} AND booked < capacity`;
   if (seats !== 1) throw conflict('SLOT_UNAVAILABLE');
   await tx.examBooking.create({ data: { requestId, slotId, type } });
   await tx.licenseRequest.update({ where: { id: requestId }, data: { pendingExamType: null, retryAvailableFrom: null } });
@@ -64,8 +64,8 @@ export async function findNextWeekSlot(db: DbOrTx, type: ExamType, examIso: stri
   const from = addDays(weekStart(examIso), 7);
   const to = addDays(from, 6);
   const slots = await db.$queryRaw<{ id: string }[]>`
-    SELECT id FROM "ExamSlot"
-    WHERE type::text = ${type} AND date BETWEEN ${isoToDate(from)} AND ${isoToDate(to)} AND booked < capacity
+    SELECT id FROM ExamSlot
+    WHERE type = ${type} AND date BETWEEN ${from} AND ${to} AND booked < capacity
     ORDER BY date, time LIMIT 1`;
   return slots[0]?.id ?? null;
 }

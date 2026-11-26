@@ -4,7 +4,7 @@ import { principalOf, requirePermission } from '../../context.js';
 import type { Db } from '../../db.js';
 import { adminNotification, adminRequest, requestInclude } from '../../dto.js';
 import type { Prisma } from '../../generated/prisma/client.js';
-import { addDays, businessRange, isoToDate, todayIso } from '../../lib/dates.js';
+import { addDays, businessRange, isoOfInstant, isoToDate, todayIso } from '../../lib/dates.js';
 import { AppError } from '../../lib/errors.js';
 import { isoDateParam } from '../../lib/paging.js';
 import { money } from '../../lib/util.js';
@@ -185,7 +185,6 @@ export const adminSystemRoutes: FastifyPluginAsyncZod = async (app) => {
     const today = todayIso();
     const todayDate = isoToDate(today);
     const since = addDays(today, -29);
-    const tz = app.ctx.config.BUSINESS_TZ;
     const [pendingAccounts, underReview, examsToday, awaitingIssuance, unpaid, openIncidents, byDay, pass, byArticle, latest] = await Promise.all([
       db.citizen.count({ where: { status: 'PENDING' } }),
       db.licenseRequest.groupBy({ by: ['type'], where: { status: 'UNDER_REVIEW' }, _count: { _all: true } }),
@@ -193,10 +192,7 @@ export const adminSystemRoutes: FastifyPluginAsyncZod = async (app) => {
       db.licenseRequest.count({ where: { status: 'AWAITING_ISSUANCE' } }),
       db.violation.aggregate({ where: { status: 'UNPAID' }, _sum: { amount: true } }),
       db.incident.count({ where: { status: { not: 'CLOSED' } } }),
-      db.$queryRaw<{ day: Date; type: string; n: bigint }[]>`
-        SELECT (("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${tz})::date AS day, type::text AS type, count(*) AS n
-        FROM "LicenseRequest" WHERE "createdAt" >= ${businessRange(since, today).gte}
-        GROUP BY 1, 2`,
+      db.licenseRequest.findMany({ where: { createdAt: { gte: businessRange(since, today).gte } }, select: { createdAt: true, type: true } }),
       db.examBooking.groupBy({ by: ['type', 'result'], where: { result: { not: null } }, _count: { _all: true } }),
       db.violation.groupBy({ by: ['articleId'], _count: { _all: true }, orderBy: { _count: { articleId: 'desc' } }, take: 6 }),
       db.licenseRequest.findMany({ include: requestInclude, orderBy: { createdAt: 'desc' }, take: 10 }),
@@ -207,7 +203,7 @@ export const adminSystemRoutes: FastifyPluginAsyncZod = async (app) => {
     const requestsByDay = Array.from({ length: 30 }, (_, i) => {
       const date = addDays(since, i);
       const day = { date, NEW: 0, RENEWAL: 0, CONVERSION: 0 };
-      for (const row of byDay) if (row.day.toISOString().slice(0, 10) === date) day[row.type as keyof typeof ur] = Number(row.n);
+      for (const row of byDay) if (isoOfInstant(row.createdAt) === date) day[row.type] += 1;
       return day;
     });
     const n = (type: string, result?: string) => pass.filter((g) => g.type === type && (!result || g.result === result)).reduce((s, g) => s + g._count._all, 0);

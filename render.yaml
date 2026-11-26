@@ -1,6 +1,6 @@
 # Render Blueprint: one web service that serves the API and the three web apps
 # (/admin, /citizen, /officer) from a single public link. The database is an
-# external PostgreSQL (Aiven or Neon free tier); paste its URL as DATABASE_URL.
+# external MySQL 8 (Aiven for MySQL, free plan); paste its Service URI as DATABASE_URL.
 # Keep `region` close to the database's region (every request makes several queries).
 # Guide: DEPLOY.md
 services:
@@ -33,8 +33,8 @@ services:
       # Asked for when the Blueprint is created:
       - key: DATABASE_URL
         sync: false
-      # Aiven only: the CA certificate (PEM) from the service's Overview page.
-      # Leave empty for providers with a public CA (Neon).
+      # The CA certificate (PEM) from the Aiven service's Overview page: the
+      # connection is then verified against it.
       - key: DATABASE_CA_CERT
         sync: false
       - key: PUBLIC_URL

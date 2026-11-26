@@ -1,7 +1,7 @@
 // Database schema of the digital traffic services API.
 // ENUM values are the exact wire values of spec §0.7.
-// Invariants Prisma cannot express (CHECK constraints, partial unique indexes,
-// sequences) live in migrations/*_constraints/migration.sql.
+// Database: MySQL 8 (Aiven in production). Invariants Prisma cannot express
+// (CHECK constraints, conditional unique indexes) live in migrations/*_constraints.
 
 generator client {
   provider               = "prisma-client"
@@ -12,7 +12,7 @@ generator client {
 
 // The connection URL lives in prisma.config.ts (Prisma 7).
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
 }
 
 enum AccountStatus {
@@ -144,7 +144,7 @@ model Citizen {
   /// Bumped on password change/reset and suspension: older tokens stop working.
   sessionVersion  Int           @default(0)
   status          AccountStatus @default(PENDING)
-  rejectionReason String?
+  rejectionReason String?       @db.VarChar(500)
   failedLogins    Int           @default(0)
   lockedUntil     DateTime?
   prefRequests    Boolean       @default(true)
@@ -189,7 +189,7 @@ model Staff {
   kind         StaffKind
   role         RoleId
   unitId       String?
-  unit         Unit?       @relation(fields: [unitId], references: [id])
+  unit         Unit?       @relation(fields: [unitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   phone        String
   status       StaffStatus @default(ACTIVE)
   passwordHash String
@@ -232,8 +232,8 @@ model LicenseRequest {
   contactPhone       String
   paperLicenseNumber String?
   renewedLicenseId   String?
-  renewedLicense     LicenseDocument? @relation("RenewedLicense", fields: [renewedLicenseId], references: [id])
-  rejectionReason    String?
+  renewedLicense     LicenseDocument? @relation("RenewedLicense", fields: [renewedLicenseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rejectionReason    String?         @db.VarChar(500)
   scheduledIssueDate DateTime?       @db.Date
   pendingExamType    ExamType?
   retryAvailableFrom DateTime?       @db.Date
@@ -271,7 +271,7 @@ model Upload {
   @@index([citizenId])
 }
 
-/// Uploaded file content. Stored in Postgres (≤ 5 MB each) so the API stays stateless:
+/// Uploaded file content. Stored in the database (≤ 5 MB each) so the API stays stateless:
 /// free hosting has no persistent disk. Move to object storage at larger scale (DESIGN.md).
 model UploadBlob {
   uploadId String @id
@@ -297,7 +297,7 @@ model CriminalReview {
   requestId    String         @id
   request      LicenseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
   result       CriminalResult
-  note         String?
+  note         String?         @db.Text
   reviewedById String
   reviewedBy   Staff          @relation(fields: [reviewedById], references: [id])
   reviewedAt   DateTime       @default(now())
@@ -312,7 +312,7 @@ model StatusHistory {
   at        DateTime       @default(now())
   actorType ActorType
   actorName String         @default("")
-  note      String?
+  note      String?        @db.VarChar(500)
 
   @@index([requestId, at])
 }
@@ -362,7 +362,7 @@ model LicenseDocument {
   source           RequestType
   requestId        String?         @unique
   request          LicenseRequest? @relation("IssuedFrom", fields: [requestId], references: [id])
-  suspensionReason String?
+  suspensionReason String?          @db.VarChar(500)
   createdAt        DateTime        @default(now())
 
   renewalRequests LicenseRequest[] @relation("RenewedLicense")
@@ -375,8 +375,8 @@ model LawArticle {
   id     String  @id @default(uuid())
   number Int     @unique
   topic  String
-  title  String
-  text   String
+  title  String  @db.VarChar(255)
+  text   String  @db.Text
   fine   Decimal @db.Decimal(12, 3)
   active Boolean @default(true)
 
@@ -403,7 +403,7 @@ model Violation {
   locationLabel String
   officerId     String?
   officer       Staff?          @relation(fields: [officerId], references: [id])
-  notes         String          @default("")
+  notes         String          @default("") @db.VarChar(500)
 
   payment Payment?
 
@@ -434,15 +434,15 @@ model Incident {
   incidentNo     String         @unique
   reporterId     String?
   reporter       Citizen?       @relation(fields: [reporterId], references: [id])
-  description    String
+  description    String         @db.Text
   hasInjuries    Boolean
   lat            Float
   lng            Float
   locationLabel  String
   status         IncidentStatus @default(NEW)
   assignedUnitId String?
-  assignedUnit   Unit?          @relation(fields: [assignedUnitId], references: [id])
-  closeNote      String?
+  assignedUnit   Unit?          @relation(fields: [assignedUnitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  closeNote      String?        @db.Text
   closedAt       DateTime?
   createdAt      DateTime       @default(now())
 
@@ -496,18 +496,18 @@ model Settings {
 model SmsTemplate {
   id    String @id
   title String
-  body  String
+  body  String @db.VarChar(500)
 }
 
 model Notification {
   id            String        @id @default(uuid())
   recipientType RecipientType
   citizenId     String?
-  citizen       Citizen?      @relation(fields: [citizenId], references: [id], onDelete: Cascade)
+  citizen       Citizen?      @relation(fields: [citizenId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   staffId       String?
-  staff         Staff?        @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  staff         Staff?        @relation(fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   title         String
-  body          String
+  body          String        @db.VarChar(1000)
   route         String
   readAt        DateTime?
   createdAt     DateTime      @default(now())
@@ -541,7 +541,7 @@ model AuditLog {
   id           BigInt   @id @default(autoincrement())
   actorStaffId String?
   actor        Staff?   @relation(fields: [actorStaffId], references: [id])
-  action       String
+  action       String   @db.VarChar(64)
   entity       String
   entityId     String
   data         Json?
@@ -550,4 +550,12 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([at])
   @@index([actorStaffId])
+}
+
+/// Counters behind reference numbers (MySQL has no sequences). Incremented with a
+/// row lock inside a transaction (src/db.ts), so two requests never get the same number.
+model NumberSequence {
+  name  String @id @db.VarChar(32)
+  value BigInt
+  step  Int    @default(1)
 }

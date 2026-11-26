@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
-import pg from 'pg';
+import mariadb from 'mariadb';
+import { poolConfig } from '../src/db.js';
 import { testEnv } from './env.js';
 
 /**
@@ -8,15 +9,14 @@ import { testEnv } from './env.js';
  */
 export default async function setup() {
   const env = testEnv();
-  const url = new URL(env.DATABASE_URL);
-  const dbName = url.pathname.slice(1);
-  const admin = new URL(env.DATABASE_URL);
-  admin.pathname = '/postgres';
-  const client = new pg.Client({ connectionString: admin.toString() });
-  await client.connect();
-  const exists = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [dbName]);
-  if (exists.rowCount === 0) await client.query(`CREATE DATABASE "${dbName}"`);
-  await client.end();
+  const { database, ...server } = poolConfig(env.DATABASE_URL);
+  if (!database || !/^[\w-]+$/.test(database)) throw new Error('unexpected test database name');
+  const conn = await mariadb.createConnection(server);
+  try {
+    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+  } finally {
+    await conn.end();
+  }
 
   const childEnv = { ...process.env, ...env, SEED_FORCE: '1' };
   execSync('npx prisma migrate deploy', { env: childEnv, stdio: 'ignore' });

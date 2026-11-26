@@ -54,7 +54,7 @@ export const adminLicensingRoutes: FastifyPluginAsyncZod = async (app) => {
           ? {
               OR: [
                 { requestNo: { contains: q.search } },
-                { citizen: { fullName: { contains: q.search, mode: 'insensitive' } } },
+                { citizen: { fullName: { contains: q.search } } },
                 { citizen: { nationalId: { contains: q.search } } },
               ],
             }
@@ -213,7 +213,7 @@ export const adminLicensingRoutes: FastifyPluginAsyncZod = async (app) => {
       const today = todayIso();
       const start = request.query.from > today ? request.query.from : today;
       const rows = await db.$queryRaw<{ id: string }[]>`
-        SELECT id FROM "ExamSlot" WHERE type::text = ${request.query.type} AND date >= ${isoToDate(start)} AND booked < capacity
+        SELECT id FROM ExamSlot WHERE type = ${request.query.type} AND date >= ${start} AND booked < capacity
         ORDER BY date, time LIMIT 30`;
       const slots = await db.examSlot.findMany({ where: { id: { in: rows.map((r) => r.id) } }, orderBy: slotOrder });
       return slots.map(examSlot);
@@ -349,7 +349,7 @@ export const adminLicensingRoutes: FastifyPluginAsyncZod = async (app) => {
         status: 'AWAITING_ISSUANCE',
         ...(q.category ? { category: q.category } : {}),
         ...(q.search
-          ? { OR: [{ requestNo: { contains: q.search } }, { citizen: { fullName: { contains: q.search, mode: 'insensitive' } } }, { citizen: { nationalId: { contains: q.search } } }] }
+          ? { OR: [{ requestNo: { contains: q.search } }, { citizen: { fullName: { contains: q.search } } }, { citizen: { nationalId: { contains: q.search } } }] }
           : {}),
       };
       const orderBy = orderFor<Prisma.LicenseRequestOrderByWithRelationInput>(
@@ -399,7 +399,7 @@ export const adminLicensingRoutes: FastifyPluginAsyncZod = async (app) => {
         ...(q.source ? { source: q.source } : {}),
         ...(q.category ? { category: q.category } : {}),
         ...(q.search
-          ? { OR: [{ licenseNo: { contains: q.search, mode: 'insensitive' } }, { citizen: { nationalId: { contains: q.search } } }, { citizen: { fullName: { contains: q.search, mode: 'insensitive' } } }] }
+          ? { OR: [{ licenseNo: { contains: q.search } }, { citizen: { nationalId: { contains: q.search } } }, { citizen: { fullName: { contains: q.search } } }] }
           : {}),
       };
       const orderBy = orderFor<Prisma.LicenseDocumentOrderByWithRelationInput>(

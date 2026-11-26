@@ -68,7 +68,7 @@ export const adminPeopleRoutes: FastifyPluginAsyncZod = async (app) => {
         ...(q.status ? { status: q.status } : {}),
         ...(q.city ? { city: q.city } : {}),
         ...(q.search
-          ? { OR: [{ fullName: { contains: q.search, mode: 'insensitive' } }, { nationalId: { contains: q.search } }, { phone: { contains: q.search } }, { requestNo: { contains: q.search } }] }
+          ? { OR: [{ fullName: { contains: q.search } }, { nationalId: { contains: q.search } }, { phone: { contains: q.search } }, { requestNo: { contains: q.search } }] }
           : {}),
       };
       const orderBy = orderFor<Prisma.CitizenOrderByWithRelationInput>(
@@ -138,7 +138,7 @@ export const adminPeopleRoutes: FastifyPluginAsyncZod = async (app) => {
         ...(q.role ? { role: q.role } : {}),
         ...(q.status ? { status: q.status } : {}),
         ...(q.search
-          ? { OR: [{ fullName: { contains: q.search, mode: 'insensitive' } }, { employeeNo: { contains: q.search } }, { username: { contains: q.search, mode: 'insensitive' } }] }
+          ? { OR: [{ fullName: { contains: q.search } }, { employeeNo: { contains: q.search } }, { username: { contains: q.search } }] }
           : {}),
       };
       const orderBy = orderFor<Prisma.StaffOrderByWithRelationInput>(

@@ -54,7 +54,7 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod = async (app) => {
                 { violationNo: { contains: q.search } },
                 { nationalId: { contains: q.search } },
                 { plateNo: { contains: q.search } },
-                { citizen: { fullName: { contains: q.search, mode: 'insensitive' } } },
+                { citizen: { fullName: { contains: q.search } } },
               ],
             }
           : {}),
@@ -82,7 +82,7 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod = async (app) => {
               OR: [
                 { receiptNo: { contains: q.search } },
                 { violation: { violationNo: { contains: q.search } } },
-                { violation: { citizen: { fullName: { contains: q.search, mode: 'insensitive' } } } },
+                { violation: { citizen: { fullName: { contains: q.search } } } },
               ],
             }
           : {}),
@@ -149,7 +149,7 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod = async (app) => {
         ...(q.topic ? { topic: q.topic } : {}),
         ...(q.active ? { active: q.active === 'true' } : {}),
         ...(q.search
-          ? { OR: [{ title: { contains: q.search, mode: 'insensitive' } }, { text: { contains: q.search, mode: 'insensitive' } }, ...(number ? [{ number }] : [])] }
+          ? { OR: [{ title: { contains: q.search } }, { text: { contains: q.search } }, ...(number ? [{ number }] : [])] }
           : {}),
       };
       const orderBy = orderFor<Prisma.LawArticleOrderByWithRelationInput>(
