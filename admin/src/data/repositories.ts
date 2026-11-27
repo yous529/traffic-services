@@ -3,7 +3,7 @@
  * the mock implementation lives in ./mock and a real HTTP one can replace it
  * in ./index.ts without touching any screen.
  */
-import type { CriminalResult, ExamType, Permission, RoleId, StaffStatus } from '../domain/enums';
+import type { CorrectionStatus, CriminalResult, ExamType, Permission, RoleId, StaffStatus, UnitStatus } from '../domain/enums';
 import type {
   AccountRequest,
   AccountRequestDetail,
@@ -11,6 +11,9 @@ import type {
   AwaitingIssuanceItem,
   AwaitingSlotItem,
   CreatedStaffUser,
+  DispatchCandidate,
+  OverdueList,
+  ProfileCorrection,
   DashboardData,
   ExamSlot,
   Incident,
@@ -59,6 +62,9 @@ export interface UserRepository {
   listUnits(): Promise<Unit[]>;
   getPermissionMatrix(): Promise<PermissionMatrix>;
   setPermission(role: RoleId, permission: Permission, enabled: boolean): Promise<PermissionMatrix>;
+  listCorrections(status?: CorrectionStatus): Promise<ProfileCorrection[]>;
+  approveCorrection(id: string): Promise<ProfileCorrection>;
+  rejectCorrection(id: string, reason: string): Promise<ProfileCorrection>;
 }
 
 export interface LicenseRequestRepository {
@@ -94,12 +100,20 @@ export interface ViolationRepository {
   summary(): Promise<ViolationSummary>;
   listViolations(params: ListParams): Promise<Page<Violation>>;
   listPayments(params: ListParams): Promise<Page<Payment>>;
+  /** Citizens with unpaid violations older than the grace period. */
+  overdue(): Promise<OverdueList>;
+  suspendForNonPayment(citizenId: string, note?: string): Promise<void>;
+  reinstate(citizenId: string): Promise<void>;
 }
 
 export interface IncidentRepository {
   list(): Promise<Incident[]>;
   get(id: string): Promise<Incident>;
-  assign(id: string, unitId: string): Promise<Incident>;
+  /** Units ranked by the automatic dispatch rule for this incident. */
+  candidates(id: string): Promise<DispatchCandidate[]>;
+  /** Overrides the automatic assignment; the reason is mandatory and logged. */
+  reassign(id: string, unitId: string, reason: string): Promise<Incident>;
+  setUnitStatus(unitId: string, status: UnitStatus): Promise<Unit>;
 }
 
 export interface LawRepository {

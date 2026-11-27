@@ -5,16 +5,16 @@ import { t } from '../../i18n';
 import { cx } from '../../lib/cx';
 import { clock } from '../../lib/clock';
 import { formatDateTime, fullName } from '../../lib/format';
-import { distanceKm } from '../../lib/geo';
 import { errorMessage, useInvalidateAll } from '../../lib/queries';
 import { useForm } from '../../lib/useForm';
 import { useRepositories } from '../../data';
-import type { Incident } from '../../domain/models';
-import { Card, DefinitionList } from '../../components/ui/layout';
+import type { Incident, Unit } from '../../domain/models';
+import { UNIT_STATUSES, type UnitStatus } from '../../domain/enums';
+import { Alert, Card, DefinitionList } from '../../components/ui/layout';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Modal, ZoomableImage } from '../../components/ui/overlays';
 import { EmptyState, LoadingRegion, PanelSkeleton, QueryState, SkeletonBlock } from '../../components/ui/states';
-import { RadioGroup } from '../../components/ui/fields';
+import { RadioGroup, SelectField, TextArea } from '../../components/ui/fields';
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/ui/toast-context';
 import { useDrawerParam } from '../../lib/useDrawerParam';
@@ -34,16 +34,26 @@ function InjuriesTag() {
   );
 }
 
-function AssignModal({ incident, onClose }: { incident: Incident; onClose: () => void }) {
-  const { users, incidents } = useRepositories();
+/**
+ * Dispatch is automatic (nearest available unit). The operator overrides it only with
+ * context the system lacks, choosing from the ranked units and giving a reason.
+ */
+function ReassignModal({ incident, onClose }: { incident: Incident; onClose: () => void }) {
+  const { incidents } = useRepositories();
   const toast = useToast();
   const invalidate = useInvalidateAll();
-  const units = useQuery({ queryKey: ['units'], queryFn: () => users.listUnits() });
-  const form = useForm({ unitId: incident.assignedUnitId ?? '' }, { unitId: (v) => (v ? null : t('validation.required')) });
-  const submit = form.handleSubmit(async ({ unitId }) => {
+  const candidates = useQuery({ queryKey: ['incident-candidates', incident.id], queryFn: () => incidents.candidates(incident.id) });
+  const form = useForm(
+    { unitId: '', reason: '' },
+    {
+      unitId: (v) => (v ? null : t('validation.required')),
+      reason: (v) => (v.trim().length >= 5 ? null : t('validation.required')),
+    },
+  );
+  const submit = form.handleSubmit(async ({ unitId, reason }) => {
     try {
-      const updated = await incidents.assign(incident.id, unitId);
-      toast.success(t('incidents.assigned', { unit: updated.assignedUnitName ?? '' }));
+      const updated = await incidents.reassign(incident.id, unitId, reason.trim());
+      toast.success(t('incidents.reassigned', { unit: updated.assignedUnitName ?? '' }));
       onClose();
       void invalidate();
     } catch (e) {
@@ -54,7 +64,7 @@ function AssignModal({ incident, onClose }: { incident: Incident; onClose: () =>
     <Modal
       open
       wide
-      title={t('incidents.assignTitle', { incidentNo: incident.incidentNo })}
+      title={t('incidents.reassignTitle', { incidentNo: incident.incidentNo })}
       onClose={onClose}
       footer={
         <>
@@ -62,27 +72,90 @@ function AssignModal({ incident, onClose }: { incident: Incident; onClose: () =>
             {t('common.cancel')}
           </Button>
           <Button loading={form.submitting} onClick={() => void submit()}>
-            {t('incidents.manualAssign')}
+            {t('incidents.reassign')}
           </Button>
         </>
       }
     >
+      <div className="flex flex-col gap-4">
+        <Alert tone="primary">{t('incidents.reassignHint')}</Alert>
+        <QueryState query={candidates} skeleton={<PanelSkeleton lines={4} />}>
+          {(data) => (
+            <RadioGroup
+              legend={t('incidents.unit')}
+              name="unit"
+              value={form.values.unitId}
+              onChange={(v) => form.setValue('unitId', v)}
+              error={form.errors.unitId}
+              options={data
+                .filter((c) => c.status !== 'OFF_DUTY' && c.unitId !== incident.assignedUnitId)
+                .map((c) => ({
+                  value: c.unitId,
+                  label: c.recommended ? `${c.name} — ${t('incidents.recommended')}` : c.name,
+                  description: t('incidents.candidateLine', {
+                    area: c.area,
+                    status: t(`enums.unitStatus.${c.status}`),
+                    km: c.distanceKm.toFixed(1),
+                    open: c.openIncidents,
+                  }),
+                }))}
+            />
+          )}
+        </QueryState>
+        <TextArea
+          label={t('incidents.reassignReason')}
+          hint={t('incidents.reassignReasonHint')}
+          value={form.values.reason}
+          onChange={(v) => form.setValue('reason', v)}
+          error={form.errors.reason}
+          required
+          rows={3}
+        />
+      </div>
+    </Modal>
+  );
+}
+
+/** Operator context the system cannot see: mark a unit busy (pursuit) or out of service. */
+function UnitsCard() {
+  const { users, incidents } = useRepositories();
+  const toast = useToast();
+  const invalidate = useInvalidateAll();
+  const units = useQuery({ queryKey: ['units'], queryFn: () => users.listUnits(), refetchInterval: 30_000 });
+  const change = async (unit: Unit, status: UnitStatus) => {
+    try {
+      await incidents.setUnitStatus(unit.id, status);
+      toast.success(t('incidents.unitStatusChanged', { unit: unit.name }));
+      void invalidate();
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
+  };
+  return (
+    <Card title={t('incidents.units')}>
+      <p className="mb-3 text-sm text-textMuted">{t('incidents.unitsHint')}</p>
       <QueryState query={units} skeleton={<PanelSkeleton lines={4} />}>
         {(data) => (
-          <RadioGroup
-            legend={t('incidents.unit')}
-            name="unit"
-            value={form.values.unitId}
-            onChange={(v) => form.setValue('unitId', v)}
-            error={form.errors.unitId}
-            options={[...data]
-              .map((u) => ({ unit: u, km: distanceKm(u.lat, u.lng, incident.lat, incident.lng) }))
-              .sort((a, b) => a.km - b.km)
-              .map(({ unit, km }) => ({ value: unit.id, label: unit.name, description: t('incidents.distanceKm', { km: km.toFixed(1) }) }))}
-          />
+          <ul className="grid grid-cols-3 gap-3">
+            {data.map((unit) => (
+              <li key={unit.id} className="flex flex-col gap-2 rounded-field border border-border p-3">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-text">{unit.name}</span>
+                  <StatusBadge kind="unit" value={unit.status} />
+                </span>
+                <SelectField
+                  label={t('incidents.unit')}
+                  hideLabel
+                  value={unit.status}
+                  onChange={(v) => void change(unit, v as UnitStatus)}
+                  options={UNIT_STATUSES.map((st) => ({ value: st, label: t(`enums.unitStatus.${st}`) }))}
+                />
+              </li>
+            ))}
+          </ul>
         )}
       </QueryState>
-    </Modal>
+    </Card>
   );
 }
 
@@ -100,8 +173,8 @@ function IncidentDetails({ id }: { id: string }) {
               <StatusBadge kind="incident" value={incident.status} />
               {incident.hasInjuries && <InjuriesTag />}
               {incident.status !== 'CLOSED' && (
-                <Button icon={<Send size={18} aria-hidden />} onClick={() => setAssigning(true)}>
-                  {t('incidents.manualAssign')}
+                <Button variant="secondary" icon={<Send size={18} aria-hidden />} onClick={() => setAssigning(true)}>
+                  {t('incidents.reassign')}
                 </Button>
               )}
             </>
@@ -119,7 +192,7 @@ function IncidentDetails({ id }: { id: string }) {
                   { label: t('violations.location'), value: incident.locationLabel },
                   { label: t('common.date'), value: `${formatDateTime(incident.createdAt)} (${elapsed(incident.createdAt)})` },
                   { label: t('incidents.reporter'), value: `${fullName(incident.reporterName)} — ${incident.reporterPhone}` },
-                  { label: t('incidents.assignedUnit'), value: incident.assignedUnitName ?? t('incidents.unassigned') },
+                  { label: t('incidents.assignedUnit'), value: incident.assignedUnitName ?? t('incidents.waitingUnit') },
                   { label: t('incidents.distance'), value: incident.distanceKm !== undefined ? t('incidents.distanceKm', { km: incident.distanceKm }) : t('common.noValue') },
                 ]}
               />
@@ -146,6 +219,7 @@ function IncidentDetails({ id }: { id: string }) {
                     <li key={i} className="rounded-field border border-border p-3 text-sm">
                       <span className="block font-semibold text-text">{entry.unitName}</span>
                       <span className="block text-textMuted">{entry.manual ? t('incidents.manualAssigned', { by: entry.by }) : t('incidents.autoAssigned')}</span>
+                      {entry.reason && <span className="block text-text">{t('incidents.logReason', { reason: entry.reason })}</span>}
                       <span className="block text-xs text-textMuted">{formatDateTime(entry.at)}</span>
                     </li>
                   ))}
@@ -153,7 +227,7 @@ function IncidentDetails({ id }: { id: string }) {
               )}
             </div>
           </div>
-          {assigning && <AssignModal incident={incident} onClose={() => setAssigning(false)} />}
+          {assigning && <ReassignModal incident={incident} onClose={() => setAssigning(false)} />}
         </Card>
       )}
     </QueryState>
@@ -224,6 +298,7 @@ export default function IncidentsPage() {
         }}
       </QueryState>
       {selection.id ? <IncidentDetails key={selection.id} id={selection.id} /> : <Card><EmptyState title={t('incidents.selectHint')} body="" /></Card>}
+      <UnitsCard />
     </div>
   );
 }

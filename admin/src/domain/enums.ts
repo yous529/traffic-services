@@ -51,17 +51,14 @@ export type ViolationStatus = (typeof VIOLATION_STATUSES)[number];
 export const GENDERS = ['MALE', 'FEMALE'] as const;
 export type Gender = (typeof GENDERS)[number];
 
+/** Tripoli areas (the system covers Tripoli only). Kept under the name CITIES for the `city` fields. */
 export const CITIES = [
-  'طرابلس',
-  'بنغازي',
-  'مصراتة',
-  'الزاوية',
-  'سبها',
-  'البيضاء',
-  'زليتن',
-  'صبراتة',
-  'غريان',
-  'سرت',
+  'سوق الجمعة',
+  'أبو سليم',
+  'حي الأندلس',
+  'عين زارة',
+  'قصر بن غشير',
+  'خلة الفرجان',
 ] as const;
 export type City = (typeof CITIES)[number];
 
@@ -74,6 +71,7 @@ export const PERMISSIONS = [
   'manage_issuance',
   'suspend_documents',
   'view_violations',
+  'manage_collections',
   'manage_incidents',
   'manage_laws',
   'manage_users',
@@ -98,6 +96,13 @@ export type StaffKind = (typeof STAFF_KINDS)[number];
 
 export const STAFF_STATUSES = ['ACTIVE', 'SUSPENDED'] as const;
 export type StaffStatus = (typeof STAFF_STATUSES)[number];
+
+/** Operational state of a patrol unit (drives automatic dispatch). */
+export const UNIT_STATUSES = ['AVAILABLE', 'BUSY', 'OFF_DUTY'] as const;
+export type UnitStatus = (typeof UNIT_STATUSES)[number];
+
+export const CORRECTION_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
+export type CorrectionStatus = (typeof CORRECTION_STATUSES)[number];
 
 export const CRIMINAL_RESULTS = ['CLEAR', 'HAS_RECORD'] as const;
 export type CriminalResult = (typeof CRIMINAL_RESULTS)[number];

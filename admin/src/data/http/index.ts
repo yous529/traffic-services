@@ -12,6 +12,9 @@ import type {
   AwaitingIssuanceItem,
   AwaitingSlotItem,
   CreatedStaffUser,
+  DispatchCandidate,
+  OverdueList,
+  ProfileCorrection,
   DashboardData,
   ExamSlot,
   Incident,
@@ -77,6 +80,9 @@ export function createHttpRepositories(baseUrl: string): Repositories {
       listUnits: () => http.get<Unit[]>('/units'),
       getPermissionMatrix: () => http.get<PermissionMatrix>('/permissions'),
       setPermission: (role, permission, enabled) => http.put<PermissionMatrix>('/permissions', { role, permission, enabled }),
+      listCorrections: (status) => http.get<ProfileCorrection[]>('/corrections', { status }),
+      approveCorrection: (id) => http.post<ProfileCorrection>(`/corrections/${encodeURIComponent(id)}/approve`),
+      rejectCorrection: (id, reason) => http.post<ProfileCorrection>(`/corrections/${encodeURIComponent(id)}/reject`, { reason }),
     },
 
     licenseRequests: {
@@ -112,12 +118,17 @@ export function createHttpRepositories(baseUrl: string): Repositories {
       summary: () => http.get<ViolationSummary>('/violations/summary'),
       listViolations: (params) => http.get<Page<Violation>>('/violations', listQuery(params)),
       listPayments: (params) => http.get<Page<Payment>>('/payments', listQuery(params)),
+      overdue: () => http.get<OverdueList>('/collections/overdue'),
+      suspendForNonPayment: (citizenId, note) => http.post(`/collections/${encodeURIComponent(citizenId)}/suspend`, note ? { note } : {}),
+      reinstate: (citizenId) => http.post(`/collections/${encodeURIComponent(citizenId)}/reinstate`),
     },
 
     incidents: {
       list: () => http.get<Incident[]>('/incidents'),
       get: (id) => http.get<Incident>(`/incidents/${encodeURIComponent(id)}`),
-      assign: (id, unitId) => http.post<Incident>(`/incidents/${encodeURIComponent(id)}/assign`, { unitId }),
+      candidates: (id) => http.get<DispatchCandidate[]>(`/incidents/${encodeURIComponent(id)}/candidates`),
+      reassign: (id, unitId, reason) => http.post<Incident>(`/incidents/${encodeURIComponent(id)}/reassign`, { unitId, reason }),
+      setUnitStatus: (unitId, status) => http.put<Unit>(`/units/${encodeURIComponent(unitId)}/status`, { status }),
     },
 
     laws: {

@@ -82,9 +82,9 @@ void main() {
       await pumpApp(tester, AppDropdown<String>(label: 'المدينة', items: kLibyanCities, value: null, itemLabel: (s) => s, onChanged: (v) => chosen = v));
       await tester.tap(find.byType(DropdownButtonFormField<String>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('بنغازي').last);
+      await tester.tap(find.text('عين زارة').last);
       await tester.pumpAndSettle();
-      expect(chosen, 'بنغازي');
+      expect(chosen, 'عين زارة');
     });
   });
 

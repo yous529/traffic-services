@@ -48,7 +48,23 @@ const opt = <T>(v: T | null | undefined): T | undefined => (v === null ? undefin
 const emptyName: PersonName = { first: '', father: '', grandfather: '', family: '' };
 
 /** The current booking of a type is the latest one (a retake replaces a failed attempt). */
-const latestBooking = (bookings: BookingRow[], type: 'EYE' | 'DRIVING') => bookings.filter((b) => b.type === type).at(-1);
+/** The current booking of a type is the latest one not cancelled (a retake or new date replaces older ones). */
+const latestBooking = (bookings: BookingRow[], type: 'EYE' | 'DRIVING') => bookings.filter((b) => b.type === type && !b.cancelledAt).at(-1);
+
+export const MAX_POSTPONEMENTS = 2;
+const POSTPONE_NOTICE_MS = 24 * 3_600_000;
+
+/** Whether the citizen may postpone the current exam: scheduled, >24 h away, fewer than 2 postponements. */
+export function postponableBooking(r: Pick<RequestRow, 'status' | 'pendingExamType' | 'bookings'>, now: Date) {
+  const type = r.status === 'EYE_EXAM_SCHEDULED' ? 'EYE' : r.status === 'DRIVING_EXAM_SCHEDULED' ? 'DRIVING' : null;
+  if (!type || r.pendingExamType) return null;
+  const current = latestBooking(r.bookings, type);
+  if (!current || current.result) return null;
+  const at = new Date(combineDateTime(dateToIso(current.slot.date), current.slot.time)).getTime();
+  if (at - now.getTime() < POSTPONE_NOTICE_MS) return null;
+  const used = r.bookings.filter((b) => b.type === type && b.cancelledAt).length;
+  return used < MAX_POSTPONEMENTS ? current : null;
+}
 
 /* --------------------------------------------------------------------- admin */
 
@@ -72,6 +88,7 @@ export function adminAccount(c: CitizenRow, files: FileStore) {
     status: c.status,
     createdAt: iso(c.createdAt),
     rejectionReason: opt(c.rejectionReason),
+    suspensionReason: opt(c.suspensionReason),
   };
 }
 
@@ -202,7 +219,14 @@ export function adminIncident(i: IncidentRow, files: FileStore) {
     assignedUnitId: unit?.id,
     assignedUnitName: unit?.name,
     distanceKm: unit ? round1(distanceKm(unit.lat, unit.lng, i.lat, i.lng)) : undefined,
-    assignmentLog: i.assignments.map((a) => ({ at: iso(a.at), unitName: a.unit.name, by: a.byStaff?.fullName ?? '', manual: a.manual })),
+    assignmentLog: i.assignments.map((a) => ({
+      at: iso(a.at),
+      unitName: a.unit.name,
+      by: a.byStaff?.fullName ?? '',
+      manual: a.manual,
+      reason: opt(a.reason),
+      distanceKm: opt(a.distanceKm),
+    })),
   };
 }
 
@@ -225,7 +249,7 @@ export function staffUser(s: Prisma.StaffGetPayload<object>) {
 }
 
 export function unit(u: Prisma.UnitGetPayload<object>) {
-  return { id: u.id, name: u.name, city: u.city, lat: u.lat, lng: u.lng };
+  return { id: u.id, name: u.name, city: u.city, lat: u.lat, lng: u.lng, status: u.status };
 }
 
 export function adminNotification(n: Prisma.NotificationGetPayload<object>) {
@@ -278,6 +302,9 @@ export function citizenRequest(r: RequestRow, files: FileStore) {
     rejectionReason: opt(r.rejectionReason),
     scheduledIssueDate: r.scheduledIssueDate ? dateToIso(r.scheduledIssueDate) : undefined,
     eyeExam: eye ? citizenBooking(eye) : undefined,
+    // Set after a postponement: the request waits for the administration to pick a new date.
+    awaitingExamType: opt(r.pendingExamType),
+    canPostponeExam: postponableBooking(r, new Date()) !== null,
     drivingExam: driving ? citizenBooking(driving) : undefined,
     retryAvailableFrom: r.retryAvailableFrom ? dateToIso(r.retryAvailableFrom) : undefined,
     paperLicenseNumber: opt(r.paperLicenseNumber),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:traffic_core/traffic_core.dart';
 
 import '../../app/async_value_view.dart';
+import '../../app/providers.dart';
 import '../citizen_providers.dart';
 import '../shell/citizen_shell.dart';
 
@@ -192,6 +193,13 @@ class _TrackingBody extends StatelessWidget {
             ]),
           ),
         ],
+        if (_scheduledExam(r) case final exam?) ...[
+          const SizedBox(height: AppSpacing.md),
+          _ExamAppointmentCard(request: r, exam: exam),
+        ] else if (r.awaitingExamType != null && !r.status.isFinal && r.status != RequestStatus.rejected) ...[
+          const SizedBox(height: AppSpacing.md),
+          AppBanner(tone: Tone.warning, message: l.awaitingNewExamDate),
+        ],
         if (r.status == RequestStatus.awaitingIssuance && r.scheduledIssueDate != null) ...[
           const SizedBox(height: AppSpacing.md),
           _IssuanceCountdown(date: r.scheduledIssueDate!),
@@ -199,6 +207,65 @@ class _TrackingBody extends StatelessWidget {
         SectionTitle(l.trackingTitle),
         AppCard(child: VerticalTimeline(items: _items(l, f))),
       ],
+    );
+  }
+}
+
+/// The appointment the request is waiting for (none after a postponement).
+ExamBooking? _scheduledExam(LicenseRequest r) => switch (r.status) {
+      RequestStatus.eyeExamScheduled when r.awaitingExamType == null => r.eyeExam,
+      RequestStatus.drivingExamScheduled when r.awaitingExamType == null => r.drivingExam,
+      _ => null,
+    };
+
+/// Current exam appointment, with «تأجيل الموعد» (more than 24 h before, at most twice).
+class _ExamAppointmentCard extends ConsumerStatefulWidget {
+  const _ExamAppointmentCard({required this.request, required this.exam});
+  final LicenseRequest request;
+  final ExamBooking exam;
+
+  @override
+  ConsumerState<_ExamAppointmentCard> createState() => _ExamAppointmentCardState();
+}
+
+class _ExamAppointmentCardState extends ConsumerState<_ExamAppointmentCard> {
+  bool _busy = false;
+
+  Future<void> _postpone() async {
+    final l = AppLocalizations.of(context);
+    final ok = await showConfirmDialog(context, title: l.postponeConfirmTitle, message: l.postponeConfirmBody, confirmLabel: l.postponeExam, danger: true);
+    if (!ok || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(repositoriesProvider).licenseRequests.postponeExam(widget.request.id);
+      ref
+        ..invalidate(requestProvider(widget.request.id))
+        ..invalidate(myRequestsProvider);
+      if (mounted) showToast(context, l.examPostponedToast);
+    } on ApiException catch (e) {
+      if (mounted) showToast(context, e.code == ApiErrorCode.conflict ? l.cannotPostpone : l.actionFailed);
+    } catch (e) {
+      if (mounted) showToast(context, errorMessage(l, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final f = Fmt(l);
+    return AppCard(
+      title: l.currentAppointment,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(f.dateTime(widget.exam.dateTime), style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: AppSpacing.xs),
+        Text(l.examCenter(widget.exam.center)),
+        if (widget.request.canPostponeExam) ...[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(label: l.postponeExam, icon: Icons.event_busy, variant: AppButtonVariant.secondary, loading: _busy, onPressed: _postpone),
+        ],
+      ]),
     );
   }
 }

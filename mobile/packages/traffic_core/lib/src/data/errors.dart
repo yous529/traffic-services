@@ -5,7 +5,7 @@ class NetworkException implements Exception {
   String toString() => 'NetworkException';
 }
 
-enum ApiErrorCode { server, notFound, conflict, validation, unauthorized, wrongPassword, wrongCode }
+enum ApiErrorCode { server, notFound, conflict, validation, unauthorized, wrongPassword, wrongCode, outsideServiceArea }
 
 class ApiException implements Exception {
   const ApiException(this.code);

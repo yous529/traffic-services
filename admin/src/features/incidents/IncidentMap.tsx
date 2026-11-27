@@ -36,13 +36,19 @@ export function IncidentMap({ incidents, selectedId, onSelect }: { incidents: In
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const map = L.map(containerRef.current, { zoomControl: true, attributionControl: true }).setView([32.88, 13.19], 11);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
+    // Current OSM tile host (the a/b/c subdomains are deprecated by the tile usage policy).
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
       attribution: '&copy; OpenStreetMap',
     }).addTo(map);
     layerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+    // Leaflet measures its container once; re-measure whenever the layout changes
+    // (narrow screens, panels opening), otherwise the map stays grey or partly drawn.
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => map.invalidateSize());
+    resize?.observe(containerRef.current);
     return () => {
+      resize?.disconnect();
       map.remove();
       mapRef.current = null;
       fittedRef.current = false;

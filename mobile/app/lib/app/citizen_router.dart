@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:traffic_core/traffic_core.dart';
 
 import '../citizen/account/account_screens.dart';
+import '../citizen/account/account_edit_screens.dart';
 import '../citizen/auth/account_state_screens.dart';
 import '../citizen/auth/forgot_password_screen.dart';
 import '../citizen/auth/login_screen.dart';
@@ -79,6 +80,8 @@ final citizenRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(path: '/account', builder: (_, _) => const AccountScreen(), routes: [
               fullScreen('password', (_) => const ChangePasswordScreen()),
+              fullScreen('phone', (_) => const ChangePhoneScreen()),
+              fullScreen('corrections', (_) => const CorrectionScreen()),
               fullScreen('notifications', (_) => const NotificationSettingsScreen()),
             ]),
           ]),

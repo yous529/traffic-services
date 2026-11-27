@@ -25,4 +25,9 @@
 .leaflet-container {
   direction: ltr;
   font-family: theme('fontFamily.sans');
+  /* Leaflet's panes use z-index 400–1000; keep them inside the map so dialogs,
+     drawers and the header stay above it. */
+  isolation: isolate;
+  position: relative;
+  z-index: 0;
 }

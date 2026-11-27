@@ -1309,4 +1309,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get officerName => 'الاسم';
+
+  @override
+  String get outsideServiceArea =>
+      'الموقع خارج نطاق الخدمة. المنظومة تغطي مدينة طرابلس فقط.';
+
+  @override
+  String loginSuspendedReason(String reason) {
+    return 'هذا الحساب موقوف. السبب: $reason';
+  }
+
+  @override
+  String get postponeExam => 'تأجيل الموعد';
+
+  @override
+  String get postponeConfirmTitle => 'تأجيل موعد الامتحان';
+
+  @override
+  String get postponeConfirmBody =>
+      'سيُلغى موعدك الحالي ويُتاح مقعدك لغيرك، ثم تحدد الإدارة موعداً جديداً وتُشعرك به. يمكنك التأجيل مرتين كحد أقصى، وقبل الموعد بـ24 ساعة على الأقل.';
+
+  @override
+  String get examPostponedToast =>
+      'تم إلغاء الموعد. ستحدد الإدارة موعداً جديداً.';
+
+  @override
+  String get awaitingNewExamDate => 'بانتظار تحديد موعد جديد من الإدارة';
+
+  @override
+  String get currentAppointment => 'موعدك الحالي';
+
+  @override
+  String get cannotPostpone =>
+      'لا يمكن التأجيل الآن: إما أن الموعد بعد أقل من 24 ساعة، أو استُنفد عدد مرات التأجيل.';
+
+  @override
+  String get changePhone => 'تغيير رقم الهاتف';
+
+  @override
+  String get fieldNewPhone => 'رقم الهاتف الجديد';
+
+  @override
+  String get sendCode => 'إرسال الرمز';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'أُرسل رمز التحقق إلى $phone';
+  }
+
+  @override
+  String get phoneChanged => 'تم تغيير رقم الهاتف.';
+
+  @override
+  String get phoneTaken => 'هذا الرقم مسجّل لحساب آخر.';
+
+  @override
+  String get correctionTitle => 'طلب تصحيح البيانات';
+
+  @override
+  String get correctionHint =>
+      'الاسم والرقم الوطني وتاريخ الميلاد اعتُمدت من الإدارة عند فتح الحساب، فلا تُعدَّل إلا بعد مراجعة طلبك.';
+
+  @override
+  String get correctionReason => 'سبب التصحيح';
+
+  @override
+  String get submitCorrection => 'إرسال الطلب';
+
+  @override
+  String get correctionSent => 'أُرسل طلبك وسيراجعه موظف الحسابات.';
+
+  @override
+  String get correctionNothingChanged => 'لم تغيّر أي بيانات.';
+
+  @override
+  String get correctionAlreadyPending => 'لديك طلب تصحيح قيد المراجعة.';
+
+  @override
+  String get myCorrections => 'طلباتي السابقة';
+
+  @override
+  String get correctionPending => 'قيد المراجعة';
+
+  @override
+  String get correctionApproved => 'معتمد';
+
+  @override
+  String get correctionRejected => 'مرفوض';
+
+  @override
+  String correctionRequested(String changes) {
+    return 'المطلوب: $changes';
+  }
 }

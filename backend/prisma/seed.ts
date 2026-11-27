@@ -334,7 +334,13 @@ async function main() {
         createdAt: created,
         photos: { create: photoIds.map((uploadId) => ({ uploadId })) },
         assignments: {
-          create: i.assignmentLog.map((a) => ({ unitId: unitByName.get(a.unitName) ?? '', manual: a.manual, at: new Date(a.at), byStaffId: staffByName.get(a.by) ?? null })),
+          create: i.assignmentLog.map((a) => ({
+            unitId: unitByName.get(a.unitName) ?? '',
+            manual: a.manual,
+            reason: a.manual ? 'إعادة إسناد من المشغّل' : 'إسناد آلي: أقرب دورية متاحة',
+            at: new Date(a.at),
+            byStaffId: staffByName.get(a.by) ?? null,
+          })),
         },
       },
     });
@@ -394,21 +400,21 @@ async function seedMobileDemo(passwordHash: string) {
   const center = (await db.center.findFirstOrThrow({ orderBy: { name: 'asc' } })).name;
 
   const accounts: { id: string; name: PersonName; nid: string; phone: string; birth: string; city: string; status: 'ACTIVE' | 'PENDING' | 'REJECTED' | 'SUSPENDED'; reason?: string }[] = [
-    { id: 'acc-1', name: { first: 'محمد', father: 'علي', grandfather: 'سالم', family: 'الورفلي' }, nid: '119980314527', phone: '0912345678', birth: '1998-03-14', city: 'طرابلس', status: 'ACTIVE' },
-    { id: 'acc-2', name: { first: 'أحمد', father: 'محمد', grandfather: 'علي', family: 'الترهوني' }, nid: '119950722110', phone: '0921111111', birth: '1995-07-22', city: 'مصراتة', status: 'ACTIVE' },
-    { id: 'acc-3', name: { first: 'أحمد', father: 'محمد', grandfather: 'علي', family: 'الترهوني' }, nid: '120010205874', phone: '0942222222', birth: '2001-02-05', city: 'الزاوية', status: 'ACTIVE' },
-    { id: 'acc-4', name: { first: 'سالم', father: 'فرج', grandfather: 'مفتاح', family: 'الككلي' }, nid: '119990901236', phone: '0913333333', birth: '1999-09-01', city: 'بنغازي', status: 'PENDING' },
+    { id: 'acc-1', name: { first: 'محمد', father: 'علي', grandfather: 'سالم', family: 'الورفلي' }, nid: '119980314527', phone: '0912345678', birth: '1998-03-14', city: 'سوق الجمعة', status: 'ACTIVE' },
+    { id: 'acc-2', name: { first: 'أحمد', father: 'محمد', grandfather: 'علي', family: 'الترهوني' }, nid: '119950722110', phone: '0921111111', birth: '1995-07-22', city: 'أبو سليم', status: 'ACTIVE' },
+    { id: 'acc-3', name: { first: 'أحمد', father: 'محمد', grandfather: 'علي', family: 'الترهوني' }, nid: '120010205874', phone: '0942222222', birth: '2001-02-05', city: 'حي الأندلس', status: 'ACTIVE' },
+    { id: 'acc-4', name: { first: 'سالم', father: 'فرج', grandfather: 'مفتاح', family: 'الككلي' }, nid: '119990901236', phone: '0913333333', birth: '1999-09-01', city: 'عين زارة', status: 'PENDING' },
     {
       id: 'acc-5',
       name: { first: 'هدى', father: 'عبدالله', grandfather: 'ميلاد', family: 'البرعصي' },
       nid: '220000417365',
       phone: '0924444444',
       birth: '2000-04-17',
-      city: 'البيضاء',
+      city: 'قصر بن غشير',
       status: 'REJECTED',
       reason: 'البيانات المدخلة لا تطابق السجل المدني',
     },
-    { id: 'acc-6', name: { first: 'خالد', father: 'عمر', grandfather: 'نوري', family: 'المنقوش' }, nid: '119870611452', phone: '0915555555', birth: '1987-06-11', city: 'سبها', status: 'SUSPENDED' },
+    { id: 'acc-6', name: { first: 'خالد', father: 'عمر', grandfather: 'نوري', family: 'المنقوش' }, nid: '119870611452', phone: '0915555555', birth: '1987-06-11', city: 'خلة الفرجان', status: 'SUSPENDED' },
   ];
   const clash = await db.citizen.findFirst({ where: { OR: accounts.flatMap((a) => [{ nationalId: a.nid }, { phone: a.phone }]) } });
   if (clash) throw new Error(`demo account clashes with generated data (${clash.phone}); change the generator seed`);
@@ -429,6 +435,11 @@ async function seedMobileDemo(passwordHash: string) {
       },
     });
   }
+
+  // An identity-correction request waiting for the accounts officer.
+  await db.profileCorrection.create({
+    data: { citizenId: 'acc-2', birthDate: isoToDate('1995-07-23'), reason: 'تاريخ الميلاد في السجل المدني 23/07/1995 وليس 22/07/1995' },
+  });
 
   const licence = async (citizenId: string, category: 'A' | 'B', issue: string, status: 'ACTIVE' | 'REPLACED' | 'SUSPENDED' | 'EXPIRED', requestId: string | null = null) =>
     (
@@ -569,10 +580,10 @@ async function seedMobileDemo(passwordHash: string) {
   const officer = (await db.staff.findFirstOrThrow({ where: { employeeNo: '20100' } })).id;
   const law = async (number: number) => db.lawArticle.findFirstOrThrow({ where: { number } });
   const violations: [number, Date, string, Date | null][] = [
-    [13, ago(5, 18), 'طرابلس — طريق المطار', null],
-    [41, ago(12, 8), 'طرابلس — شارع عمر المختار', null],
-    [51, ago(40, 13), 'طرابلس — شارع الجمهورية', ago(38, 11)],
-    [42, ago(75, 17), 'الزاوية — الطريق الساحلي', ago(70, 9)],
+    [13, ago(5, 18), 'أبو سليم — طريق المطار', null],
+    [41, ago(12, 8), 'سوق الجمعة — شارع عمر بن الخطاب', null],
+    [51, ago(40, 13), 'سوق الجمعة — طريق المعهد', ago(38, 11)],
+    [42, ago(75, 17), 'حي الأندلس — الطريق الساحلي', ago(70, 9)],
   ];
   const violationIds: string[] = [];
   for (const [number, when, label, paidAt] of violations) {
@@ -611,17 +622,17 @@ async function seedMobileDemo(passwordHash: string) {
     ].map((x) => ({ recipientType: 'CITIZEN' as const, citizenId: 'acc-1', ...x })),
   });
 
-  // Incidents around unit «دورية طرابلس 1» for the police app.
+  // Incidents around unit «دورية سوق الجمعة» for the police app.
   const unit1 = (await db.staff.findUniqueOrThrow({ where: { id: officer } })).unitId;
   const minutesAgo = (m: number) => new Date(clock.now().getTime() - m * 60_000);
   const incidents: [string, boolean, number, number, string, 'NEW' | 'IN_PROGRESS' | 'CLOSED', number, string | null][] = [
-    ['تصادم بين سيارتين عند الإشارة الضوئية، وتوقف جزئي لحركة السير.', true, 32.879, 13.196, 'طرابلس — طريق المطار قرب جسر الفرناج', 'NEW', 6, null],
-    ['انقلاب سيارة نقل خفيف على جانب الطريق، والسائق خارج المركبة.', false, 32.865, 13.235, 'طرابلس — الطريق الدائري الثالث', 'NEW', 18, null],
-    ['حادث دهس لأحد المشاة عند معبر غير منظم.', true, 32.883, 13.17, 'طرابلس — شارع عمر المختار', 'IN_PROGRESS', 75, null],
-    ['سيارة متوقفة وسط الطريق بعد حادث بسيط، ولا توجد أضرار جسدية.', false, 32.8872, 13.1913, 'طرابلس — شارع الجمهورية', 'CLOSED', 400, 'تم سحب المركبة وفتح الطريق.'],
+    ['تصادم بين سيارتين عند الإشارة الضوئية، وتوقف جزئي لحركة السير.', true, 32.879, 13.196, 'أبو سليم — طريق المطار قرب جسر الفرناج', 'NEW', 6, null],
+    ['انقلاب سيارة نقل خفيف على جانب الطريق، والسائق خارج المركبة.', false, 32.865, 13.235, 'عين زارة — الطريق الدائري الثالث', 'NEW', 18, null],
+    ['حادث دهس لأحد المشاة عند معبر غير منظم.', true, 32.883, 13.17, 'سوق الجمعة — شارع عمر بن الخطاب', 'IN_PROGRESS', 75, null],
+    ['سيارة متوقفة وسط الطريق بعد حادث بسيط، ولا توجد أضرار جسدية.', false, 32.8872, 13.1913, 'سوق الجمعة — طريق المعهد', 'CLOSED', 400, 'تم سحب المركبة وفتح الطريق.'],
   ];
   for (const [description, hasInjuries, lat, lng, label, status, minutes, note] of incidents) {
-    const assigned = status === 'NEW' ? null : unit1;
+    const assigned = unit1;
     await db.incident.create({
       data: {
         incidentNo: await nextNumber(db, 'incident'),
@@ -636,13 +647,20 @@ async function seedMobileDemo(passwordHash: string) {
         closeNote: note,
         closedAt: status === 'CLOSED' ? minutesAgo(minutes - 60) : null,
         createdAt: minutesAgo(minutes),
-        ...(assigned ? { assignments: { create: { unitId: assigned, manual: false, at: minutesAgo(minutes) } } } : {}),
+        ...(assigned ? { assignments: { create: { unitId: assigned, manual: false, reason: 'إسناد آلي: أقرب دورية متاحة', at: minutesAgo(minutes) } } } : {}),
       },
     });
   }
 }
 
+/** Units with an incident in progress are BUSY (what the officer app does live). */
+async function syncUnitStatuses() {
+  const busy = await db.incident.findMany({ where: { status: 'IN_PROGRESS', assignedUnitId: { not: null } }, select: { assignedUnitId: true }, distinct: ['assignedUnitId'] });
+  await db.unit.updateMany({ where: { id: { in: busy.map((b) => b.assignedUnitId as string) } }, data: { status: 'BUSY' } });
+}
+
 main()
+  .then(() => syncUnitStatuses())
   .catch((error: unknown) => {
     console.error(error);
     process.exitCode = 1;

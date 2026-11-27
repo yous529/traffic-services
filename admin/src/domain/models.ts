@@ -17,6 +17,8 @@ import type {
   StaffKind,
   StaffStatus,
   ViolationStatus,
+  UnitStatus,
+  CorrectionStatus,
 } from './enums';
 
 /** Dates are ISO `YYYY-MM-DD`, times `HH:mm` (24h), timestamps full ISO strings. */
@@ -47,6 +49,8 @@ export interface AccountRequest extends CitizenProfile {
   status: AccountStatus;
   createdAt: IsoDateTime;
   rejectionReason?: string;
+  /** Why the account is suspended (e.g. overdue unpaid violations). */
+  suspensionReason?: string;
 }
 
 export interface AccountRequestDetail extends AccountRequest {
@@ -137,6 +141,8 @@ export interface AwaitingSlotItem {
   citizenName: PersonName;
   availableFrom: IsoDate;
   isRetake: boolean;
+  /** The citizen cancelled the previous appointment. */
+  isPostponed?: boolean;
 }
 
 export type RecordResultOutcome =
@@ -203,9 +209,23 @@ export interface ViolationSummary {
 export interface Unit {
   id: string;
   name: string;
+  /** Tripoli area the unit covers. */
   city: City;
   lat: number;
   lng: number;
+  status: UnitStatus;
+}
+
+/** A unit ranked for an incident by the dispatch rule (status, then distance, then load). */
+export interface DispatchCandidate {
+  unitId: string;
+  name: string;
+  area: string;
+  status: UnitStatus;
+  distanceKm: number;
+  openIncidents: number;
+  /** The unit the rule would choose now. */
+  recommended: boolean;
 }
 
 export interface AssignmentLogEntry {
@@ -213,6 +233,9 @@ export interface AssignmentLogEntry {
   unitName: string;
   by: string;
   manual: boolean;
+  /** Automatic: the rule that chose the unit. Manual: the operator's reason. */
+  reason?: string;
+  distanceKm?: number;
 }
 
 export interface Incident {
@@ -286,6 +309,8 @@ export interface Settings {
   birthCertValidityDays: number;
   emergencyNumber: string;
   contactNumber: string;
+  /** Days after which an unpaid violation counts as overdue. */
+  paymentGraceDays: number;
   smsTemplates: SmsTemplate[];
 }
 
@@ -357,3 +382,37 @@ export interface Page<T> {
 }
 
 export const PAGE_SIZE = 25;
+
+/* ---------- collections ---------- */
+
+export interface OverdueCitizen {
+  citizenId: string;
+  name: PersonName;
+  nationalId: string;
+  phone: string;
+  overdueCount: number;
+  overdueAmount: number;
+  oldestAt: IsoDateTime;
+  accountStatus: AccountStatus;
+  suspensionReason?: string;
+}
+
+export interface OverdueList {
+  graceDays: number;
+  items: OverdueCitizen[];
+}
+
+/* ---------- identity corrections ---------- */
+
+export interface ProfileCorrection {
+  id: string;
+  citizenId: string;
+  status: CorrectionStatus;
+  reason: string;
+  createdAt: IsoDateTime;
+  current: { name: PersonName; nationalId: string; birthDate: IsoDate };
+  requested: { name?: PersonName; nationalId?: string; birthDate?: IsoDate };
+  rejectionReason?: string;
+  reviewedBy?: string;
+  reviewedAt?: IsoDateTime;
+}

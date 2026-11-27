@@ -99,6 +99,28 @@ export const messages = {
     body: `الطلب رقم ${requestNo} بانتظار المراجعة.`,
     route: `/licenses?id=${requestId}`,
   }),
+  staffNoUnitAvailable: (incidentId: string, incidentNo: string) => ({
+    title: 'بلاغ بلا دورية متاحة',
+    body: `البلاغ رقم ${incidentNo} لم يُسند: لا توجد دورية متاحة الآن. سيُعاد المحاولة تلقائياً كل دقيقة.`,
+    route: `/incidents?id=${incidentId}`,
+  }),
+  staffNewCorrection: (name: string) => ({
+    title: 'طلب تصحيح بيانات',
+    body: `${name} طلب تصحيح بياناته الشخصية.`,
+    route: '/accounts?tab=corrections',
+  }),
+  staffExamPostponed: (requestId: string, requestNo: string) => ({
+    title: 'تأجيل موعد امتحان',
+    body: `أجّل المواطن موعد امتحان الطلب رقم ${requestNo}، ويحتاج موعداً جديداً.`,
+    route: `/exams?request=${requestId}`,
+  }),
+  correctionApproved: () => ({ title: 'تصحيح البيانات', body: 'تم اعتماد طلب تصحيح بياناتك.', route: '/account' }),
+  correctionRejected: (reason: string) => ({ title: 'تصحيح البيانات', body: `تم رفض طلب تصحيح البيانات: ${reason}`, route: '/account' }),
+  examPostponed: (requestId: string) => ({
+    title: 'تأجيل الموعد',
+    body: 'تم إلغاء موعد الامتحان بناءً على طلبك، وستحدد الإدارة موعداً جديداً قريباً.',
+    route: `/requests/${requestId}`,
+  }),
   staffNewIncident: (incidentId: string, incidentNo: string, label: string) => ({
     title: 'بلاغ حادث جديد',
     body: `ورد بلاغ رقم ${incidentNo} في ${label}.`,

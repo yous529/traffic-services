@@ -13,6 +13,7 @@ import type {
   Page,
   Payment,
   PermissionMatrix,
+  ProfileCorrection,
   Settings,
   StaffUser,
   Unit,
@@ -41,6 +42,7 @@ export interface MockDb {
   matrix: PermissionMatrix;
   settings: Settings;
   notifications: AppNotification[];
+  corrections: ProfileCorrection[];
   centers: string[];
   counters: Record<string, number>;
   sessionUserId: string | null;

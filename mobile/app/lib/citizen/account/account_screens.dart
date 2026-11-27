@@ -8,7 +8,7 @@ import '../../app/providers.dart';
 import '../citizen_providers.dart';
 import '../shell/citizen_shell.dart';
 
-/// «حسابي»: read-only personal data, change password, notification settings, logout.
+/// «حسابي»: personal data (phone changed by code; identity data by a reviewed request), password, notifications, logout.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -40,6 +40,20 @@ class AccountScreen extends ConsumerWidget {
             AppCard(
               padding: EdgeInsets.zero,
               child: Column(children: [
+                ListTile(
+                  leading: const Icon(Icons.phone_android_outlined, color: AppColors.primary),
+                  title: Text(l.changePhone),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () => context.push('/account/phone'),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.badge_outlined, color: AppColors.primary),
+                  title: Text(l.correctionTitle),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () => context.push('/account/corrections'),
+                ),
+                const Divider(),
                 ListTile(
                   leading: const Icon(Icons.lock_outline, color: AppColors.primary),
                   title: Text(l.changePassword),

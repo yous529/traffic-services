@@ -19,6 +19,7 @@ export const PERMISSIONS = [
   'manage_issuance',
   'suspend_documents',
   'view_violations',
+  'manage_collections',
   'manage_incidents',
   'manage_laws',
   'manage_users',

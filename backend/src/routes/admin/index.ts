@@ -4,6 +4,8 @@ import { principalOf, staffGuard } from '../../context.js';
 import { staffUser } from '../../dto.js';
 import { AppError } from '../../lib/errors.js';
 import { burnPasswordCheck, checkPassword } from '../../lib/passwords.js';
+import { adminCollectionsRoutes } from './collections.js';
+import { adminCorrectionsRoutes } from './corrections.js';
 import { adminLicensingRoutes } from './licensing.js';
 import { adminOperationsRoutes } from './operations.js';
 import { adminPeopleRoutes } from './people.js';
@@ -48,5 +50,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     await secured.register(adminLicensingRoutes);
     await secured.register(adminOperationsRoutes);
     await secured.register(adminSystemRoutes);
+    await secured.register(adminCollectionsRoutes);
+    await secured.register(adminCorrectionsRoutes);
   });
 };

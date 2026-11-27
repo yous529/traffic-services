@@ -118,16 +118,23 @@ enum ViolationStatus {
 /// Derived from the national number's first digit (1 male, 2 female) — never chosen.
 enum Gender { male, female }
 
-/// Cities used in forms and data (spec §0.6).
+/// Tripoli areas used in forms and data (the system covers Tripoli only).
 const List<String> kLibyanCities = [
-  'طرابلس',
-  'بنغازي',
-  'مصراتة',
-  'الزاوية',
-  'سبها',
-  'البيضاء',
-  'زليتن',
-  'صبراتة',
-  'غريان',
-  'سرت',
+  'سوق الجمعة',
+  'أبو سليم',
+  'حي الأندلس',
+  'عين زارة',
+  'قصر بن غشير',
+  'خلة الفرجان',
 ];
+
+/// Review state of a citizen's identity-correction request.
+enum CorrectionStatus {
+  pending('PENDING'),
+  approved('APPROVED'),
+  rejected('REJECTED');
+
+  const CorrectionStatus(this.wire);
+  final String wire;
+  static CorrectionStatus fromWire(String w) => _fromWire(values, w, (v) => v.wire);
+}

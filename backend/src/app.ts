@@ -120,6 +120,9 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
     // Images and PDFs are embedded by the admin web app on another origin.
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     contentSecurityPolicy: false,
+    // OpenStreetMap's tile policy requires a Referer; helmet's default (no-referrer)
+    // gets map tiles blocked. This sends only the origin to other sites.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   });
   const extraOrigins = ctx.config.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);
   await app.register(cors, {

@@ -34,6 +34,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
       retestWaitDays: String(settings.retestWaitDays),
       criminalCertValidityDays: String(settings.criminalCertValidityDays),
       birthCertValidityDays: String(settings.birthCertValidityDays),
+      paymentGraceDays: String(settings.paymentGraceDays),
       emergencyNumber: settings.emergencyNumber,
       contactNumber: settings.contactNumber,
       templates: settings.smsTemplates,
@@ -45,6 +46,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
       retestWaitDays: intInRange(1, 60),
       criminalCertValidityDays: intInRange(30, 730),
       birthCertValidityDays: intInRange(30, 1825),
+      paymentGraceDays: intInRange(1, 365),
       emergencyNumber: phoneLike,
       contactNumber: phoneLike,
       templates: (list: SmsTemplate[]) => (list.some((tpl) => required(tpl.body, undefined)) ? t('validation.required') : null),
@@ -60,6 +62,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
         retestWaitDays: Number(v.retestWaitDays),
         criminalCertValidityDays: Number(v.criminalCertValidityDays),
         birthCertValidityDays: Number(v.birthCertValidityDays),
+        paymentGraceDays: Number(v.paymentGraceDays),
         emergencyNumber: v.emergencyNumber.trim(),
         contactNumber: v.contactNumber.trim(),
         smsTemplates: v.templates,
@@ -71,7 +74,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
     }
   });
 
-  const numberField = (name: 'licenseValidityYears' | 'minAgeA' | 'minAgeB' | 'retestWaitDays' | 'criminalCertValidityDays' | 'birthCertValidityDays') => (
+  const numberField = (name: 'licenseValidityYears' | 'minAgeA' | 'minAgeB' | 'retestWaitDays' | 'criminalCertValidityDays' | 'birthCertValidityDays' | 'paymentGraceDays') => (
     <NumberField label={t(`settings.${name}`)} value={form.values[name]} onChange={(v) => form.setValue(name, v)} onBlur={() => form.blur(name)} error={form.errors[name]} inputMode="numeric" required />
   );
 
@@ -87,6 +90,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
           {numberField('retestWaitDays')}
           {numberField('criminalCertValidityDays')}
           {numberField('birthCertValidityDays')}
+            {numberField('paymentGraceDays')}
         </div>
       </Card>
       <Card title={t('settings.sectionContacts')}>

@@ -36,7 +36,7 @@ describe('new licence: from registration to an issued, verifiable licence', () =
   it('follows every step of spec §0.7 and the scheduler issues the licence 7 days after the driving pass', async () => {
     // 1. Register → PENDING → approved by the administration.
     const reg = await h.call('POST', '/api/v1/citizen/auth/register', {
-      body: { name, nationalId: '119900101999', phone: '0919990001', birthDate: '1990-01-01', city: 'طرابلس', password: 'Secret123' },
+      body: { name, nationalId: '119900101999', phone: '0919990001', birthDate: '1990-01-01', city: 'سوق الجمعة', password: 'Secret123' },
     });
     expect(reg.status).toBe(201);
     const pendingLogin = await h.call('POST', '/api/v1/citizen/auth/login', { body: { identifier: '0919990001', password: 'Secret123' } });

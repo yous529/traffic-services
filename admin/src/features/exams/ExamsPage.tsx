@@ -228,6 +228,7 @@ function AwaitingList({ items, onAssign }: { items: AwaitingSlotItem[]; onAssign
             <span className={cx('rounded-pill px-2 py-1', TYPE_STYLE[item.examType])}>{t(`enums.examType.${item.examType}`)}</span>
             <span>{t(`enums.category.${item.category}`)}</span>
             {item.isRetake && <span className="rounded-pill bg-warning/14 px-2 py-1">{t('exams.retake')}</span>}
+            {item.isPostponed && <span className="rounded-pill bg-accent/14 px-2 py-1">{t('exams.postponed')}</span>}
           </div>
           <span className="text-xs text-textMuted">
             {item.availableFrom > today ? t('exams.notYetAvailable', { date: formatDate(item.availableFrom) }) : t('exams.availableFrom', { date: formatDate(item.availableFrom) })}

@@ -77,7 +77,10 @@ class LoginRejected extends LoginOutcome {
 }
 
 class LoginSuspended extends LoginOutcome {
-  const LoginSuspended();
+  const LoginSuspended({this.reason});
+
+  /// Why the administration suspended the account (e.g. overdue unpaid violations).
+  final String? reason;
 }
 
 /// The four-part name matched more than one account: the phone number is needed.
@@ -162,6 +165,8 @@ class LicenseRequest {
     this.retryAvailableFrom,
     this.paperLicenseNumber,
     this.renewedLicenseNo,
+    this.awaitingExamType,
+    this.canPostponeExam = false,
   });
 
   final String id;
@@ -181,6 +186,43 @@ class LicenseRequest {
   final DateTime? retryAvailableFrom;
   final String? paperLicenseNumber;
   final String? renewedLicenseNo;
+
+  /// Set after the citizen postponed an exam: the administration will pick a new date.
+  final ExamType? awaitingExamType;
+
+  /// Whether the current exam may still be postponed (>24 h before it, at most twice).
+  final bool canPostponeExam;
+
+  /// Copy with a different exam state (used by the mock backend).
+  LicenseRequest withExamState({
+    required RequestStatus status,
+    required List<StatusEntry> history,
+    ExamBooking? eyeExam,
+    ExamBooking? drivingExam,
+    ExamType? awaitingExamType,
+    bool canPostponeExam = false,
+  }) =>
+      LicenseRequest(
+        id: id,
+        requestNo: requestNo,
+        type: type,
+        category: category,
+        status: status,
+        createdAt: createdAt,
+        history: history,
+        passportName: passportName,
+        contactPhone: contactPhone,
+        documents: documents,
+        rejectionReason: rejectionReason,
+        scheduledIssueDate: scheduledIssueDate,
+        eyeExam: eyeExam,
+        drivingExam: drivingExam,
+        retryAvailableFrom: retryAvailableFrom,
+        paperLicenseNumber: paperLicenseNumber,
+        renewedLicenseNo: renewedLicenseNo,
+        awaitingExamType: awaitingExamType,
+        canPostponeExam: canPostponeExam,
+      );
 
   /// Open = still moving through its path (not issued/activated).
   bool get isOpen => !status.isFinal;
@@ -390,5 +432,39 @@ class UploadRejected extends UploadEvent {
   const UploadRejected(this.reason);
 
   /// Machine reason: `too_large` or `bad_type`.
+  final String reason;
+}
+
+/// A request to correct identity data verified at account approval.
+class ProfileCorrection {
+  const ProfileCorrection({
+    required this.id,
+    required this.status,
+    required this.reason,
+    required this.createdAt,
+    this.name,
+    this.nationalId,
+    this.birthDate,
+    this.rejectionReason,
+  });
+
+  final String id;
+  final CorrectionStatus status;
+  final String reason;
+  final DateTime createdAt;
+
+  /// Requested values (null = unchanged).
+  final PersonName? name;
+  final String? nationalId;
+  final DateTime? birthDate;
+  final String? rejectionReason;
+}
+
+/// What the citizen asks to change; at least one field must differ from the profile.
+class CorrectionInput {
+  const CorrectionInput({required this.reason, this.name, this.nationalId, this.birthDate});
+  final PersonName? name;
+  final String? nationalId;
+  final DateTime? birthDate;
   final String reason;
 }

@@ -73,8 +73,11 @@ void showToast(BuildContext context, String message, {ToastKind kind = ToastKind
 }
 
 /// User-facing message for a failed action.
-String errorMessage(AppLocalizations l, Object error) =>
-    error is NetworkException ? l.systemOfflineBody : l.actionFailed;
+String errorMessage(AppLocalizations l, Object error) => switch (error) {
+      NetworkException() => l.systemOfflineBody,
+      ApiException(code: ApiErrorCode.outsideServiceArea) => l.outsideServiceArea,
+      _ => l.actionFailed,
+    };
 
 /// Dialog with one validated text field. Resolves to the trimmed text, or null when
 /// cancelled. The dialog owns its controller, so it lives as long as the dialog does.

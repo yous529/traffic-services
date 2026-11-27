@@ -111,8 +111,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           context.go('/pending?no=$requestNo');
         case LoginRejected(:final reason):
           context.go('/rejected?reason=${Uri.encodeComponent(reason)}');
-        case LoginSuspended():
-          setState(() => _error = l.loginSuspended);
+        case LoginSuspended(:final reason):
+          setState(() => _error = reason == null || reason.isEmpty ? l.loginSuspended : l.loginSuspendedReason(reason));
         case LoginNeedsPhone():
           setState(() {
             _needsPhone = true;

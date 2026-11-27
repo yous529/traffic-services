@@ -22,7 +22,8 @@ export const nameSchema = z.object({
   grandfather: z.string().trim().min(2).max(40),
   family: z.string().trim().min(2).max(40),
 });
-export const CITIES = ['طرابلس', 'بنغازي', 'مصراتة', 'الزاوية', 'سبها', 'البيضاء', 'زليتن', 'صبراتة', 'غريان', 'سرت'] as const;
+/** Tripoli areas (the system covers Tripoli only). */
+export const CITIES = ['سوق الجمعة', 'أبو سليم', 'حي الأندلس', 'عين زارة', 'قصر بن غشير', 'خلة الفرجان'] as const;
 
 const isPhone = (s: string) => /^09\d{8}$/.test(s);
 
@@ -82,7 +83,7 @@ export const citizenAuthRoutes: FastifyPluginAsyncZod = async (app) => {
         case 'REJECTED':
           throw new AppError('ACCOUNT_REJECTED', 'account request rejected', { reason: account.rejectionReason ?? '' });
         case 'SUSPENDED':
-          throw new AppError('ACCOUNT_SUSPENDED', 'account suspended');
+          throw new AppError('ACCOUNT_SUSPENDED', 'account suspended', account.suspensionReason ? { reason: account.suspensionReason } : undefined);
         case 'ACTIVE':
           return { token: await tokens.sign('citizen', { sub: account.id, ver: account.sessionVersion }), profile: citizenProfile(account) };
       }

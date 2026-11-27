@@ -104,7 +104,8 @@ export async function recordResult(tx: Tx, bookingId: string, result: 'PASS' | '
   if (!booking) throw notFound('booking');
   const examIso = dateToIso(booking.slot.date);
   if (examIso > todayIso()) throw conflict('EXAM_NOT_HELD_YET');
-  const latest = await tx.examBooking.findFirst({ where: { requestId: booking.requestId, type: booking.type }, orderBy: { createdAt: 'desc' } });
+  if (booking.cancelledAt) throw conflict('BOOKING_CANCELLED');
+  const latest = await tx.examBooking.findFirst({ where: { requestId: booking.requestId, type: booking.type, cancelledAt: null }, orderBy: { createdAt: 'desc' } });
   if (latest?.id !== booking.id) throw conflict('BOOKING_SUPERSEDED');
 
   const { count } = await tx.examBooking.updateMany({

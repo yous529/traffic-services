@@ -26,7 +26,7 @@ void main() {
     await enterField(tester, l.fieldPhone, '0947778899');
     await enterField(tester, l.fieldBirthDate, '15/09/2003');
     await tapVisible(tester, find.text(l.fieldCity));
-    await tester.tap(find.text('طرابلس').last);
+    await tester.tap(find.text('سوق الجمعة').last);
     await tester.pumpAndSettle();
     await enterField(tester, l.fieldPassword, 'Yousef2026');
     await enterField(tester, l.fieldPasswordConfirm, 'Yousef2026');

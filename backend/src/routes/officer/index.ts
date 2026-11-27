@@ -7,12 +7,11 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { businessRange, todayIso } from '../../lib/dates.js';
 import { AppError, conflict, notFound } from '../../lib/errors.js';
 import { burnPasswordCheck, checkPassword } from '../../lib/passwords.js';
-import { coordsLabel, distanceKm, verifyQr } from '../../lib/util.js';
+import { verifyQr } from '../../lib/util.js';
+import { insideTripoli, tripoliLabel } from '../../lib/tripoli.js';
+import { refreshUnitStatusAfterIncident } from '../../services/dispatch.js';
 import { messages, notifyCitizen } from '../../services/notify.js';
 import { nameSchema, nationalIdSchema } from '../citizen/auth.js';
-
-/** Unassigned incidents within this radius of the unit are offered to it (open question 5 in DELIVERY-police.md). */
-const INCOMING_RADIUS_KM = 100;
 
 const idParam = z.object({ id: z.string().max(64) });
 
@@ -119,6 +118,9 @@ export const officerRoutes: FastifyPluginAsyncZod = async (app) => {
       async (request, reply) => {
         const officer = officerOf(request);
         const b = request.body;
+        if (!insideTripoli(b.lat, b.lng)) {
+          throw new AppError('VALIDATION', 'outside the service area', { reason: 'OUTSIDE_SERVICE_AREA' }, { location: 'outside Tripoli' });
+        }
         const article = await db.lawArticle.findFirst({ where: { id: b.articleId, active: true } });
         if (!article) throw new AppError('VALIDATION', 'invalid input', undefined, { articleId: 'unknown or inactive article' });
         if (b.licenseNo) {
@@ -144,7 +146,7 @@ export const officerRoutes: FastifyPluginAsyncZod = async (app) => {
               amount: article.fine,
               lat: b.lat,
               lng: b.lng,
-              locationLabel: coordsLabel(b.lat, b.lng),
+              locationLabel: tripoliLabel(b.lat, b.lng),
               officerId: officer.id,
               notes: b.notes,
             },
@@ -170,48 +172,31 @@ export const officerRoutes: FastifyPluginAsyncZod = async (app) => {
 
     /* ---------------------------------------------------------- incidents */
 
-    /** Incidents a unit may see: assigned to it, or unassigned and near it. */
-    async function visibleIncident(officer: OfficerPrincipal, id: string) {
+    /** Dispatch is automatic: a unit sees only the incidents assigned to it. */
+    async function ownIncident(officer: OfficerPrincipal, id: string) {
       const unit = unitOf(officer);
       const incident = await db.incident.findUnique({ where: { id }, include: incidentInclude });
-      if (!incident) throw notFound('incident');
-      const visible =
-        incident.assignedUnitId === unit.id ||
-        (incident.assignedUnitId === null && distanceKm(unit.lat, unit.lng, incident.lat, incident.lng) < INCOMING_RADIUS_KM);
-      if (!visible) throw notFound('incident');
+      if (!incident || incident.assignedUnitId !== unit.id) throw notFound('incident');
       return { incident, unit };
     }
 
-    secured.get('/incidents', { schema: { tags: ['officer'], summary: 'Incoming incidents for my unit, newest first' } }, async (request) => {
+    secured.get('/incidents', { schema: { tags: ['officer'], summary: 'Incidents assigned to my unit, newest first' } }, async (request) => {
       const unit = unitOf(officerOf(request));
-      const rows = await db.incident.findMany({
-        where: { OR: [{ assignedUnitId: unit.id }, { assignedUnitId: null }] },
-        include: incidentInclude,
-        orderBy: { createdAt: 'desc' },
-        take: 200,
-      });
-      return rows
-        .filter((i) => i.assignedUnitId === unit.id || distanceKm(unit.lat, unit.lng, i.lat, i.lng) < INCOMING_RADIUS_KM)
-        .map((i) => incomingIncident(i, unit, files));
+      const rows = await db.incident.findMany({ where: { assignedUnitId: unit.id }, include: incidentInclude, orderBy: { createdAt: 'desc' }, take: 200 });
+      return rows.map((i) => incomingIncident(i, unit, files));
     });
 
     secured.get('/incidents/:id', { schema: { tags: ['officer'], params: idParam } }, async (request) => {
-      const { incident, unit } = await visibleIncident(officerOf(request), request.params.id);
+      const { incident, unit } = await ownIncident(officerOf(request), request.params.id);
       return incomingIncident(incident, unit, files);
     });
 
-    secured.post('/incidents/:id/start', { schema: { tags: ['officer'], summary: 'Start processing (takes the incident for my unit)', params: idParam } }, async (request) => {
-      const officer = officerOf(request);
-      const { incident, unit } = await visibleIncident(officer, request.params.id);
+    secured.post('/incidents/:id/start', { schema: { tags: ['officer'], summary: 'Start processing an incident assigned to my unit (the unit becomes BUSY)', params: idParam } }, async (request) => {
+      const { incident, unit } = await ownIncident(officerOf(request), request.params.id);
       await db.$transaction(async (tx) => {
-        const { count } = await tx.incident.updateMany({
-          where: { id: incident.id, status: 'NEW', OR: [{ assignedUnitId: null }, { assignedUnitId: unit.id }] },
-          data: { status: 'IN_PROGRESS', assignedUnitId: unit.id },
-        });
+        const { count } = await tx.incident.updateMany({ where: { id: incident.id, status: 'NEW', assignedUnitId: unit.id }, data: { status: 'IN_PROGRESS' } });
         if (count !== 1) throw conflict('INCIDENT_STATE_CHANGED');
-        if (incident.assignedUnitId !== unit.id) {
-          await tx.incidentAssignment.create({ data: { incidentId: incident.id, unitId: unit.id, byStaffId: officer.id, manual: false } });
-        }
+        await refreshUnitStatusAfterIncident(tx, unit.id);
       });
       const row = await db.incident.findUniqueOrThrow({ where: { id: incident.id }, include: incidentInclude });
       return incomingIncident(row, unit, files);
@@ -219,14 +204,17 @@ export const officerRoutes: FastifyPluginAsyncZod = async (app) => {
 
     secured.post(
       '/incidents/:id/close',
-      { schema: { tags: ['officer'], summary: 'Close an incident with a mandatory note', params: idParam, body: z.object({ note: z.string().trim().min(1).max(1000) }) } },
+      { schema: { tags: ['officer'], summary: 'Close an incident with a mandatory note (the unit becomes AVAILABLE when it has none open)', params: idParam, body: z.object({ note: z.string().trim().min(1).max(1000) }) } },
       async (request) => {
-        const { incident, unit } = await visibleIncident(officerOf(request), request.params.id);
-        const { count } = await db.incident.updateMany({
-          where: { id: incident.id, status: 'IN_PROGRESS', assignedUnitId: unit.id },
-          data: { status: 'CLOSED', closeNote: request.body.note, closedAt: new Date() },
+        const { incident, unit } = await ownIncident(officerOf(request), request.params.id);
+        await db.$transaction(async (tx) => {
+          const { count } = await tx.incident.updateMany({
+            where: { id: incident.id, status: 'IN_PROGRESS', assignedUnitId: unit.id },
+            data: { status: 'CLOSED', closeNote: request.body.note, closedAt: new Date() },
+          });
+          if (count !== 1) throw conflict('INCIDENT_STATE_CHANGED');
+          await refreshUnitStatusAfterIncident(tx, unit.id);
         });
-        if (count !== 1) throw conflict('INCIDENT_STATE_CHANGED');
         const row = await db.incident.findUniqueOrThrow({ where: { id: incident.id }, include: incidentInclude });
         return incomingIncident(row, unit, files);
       },

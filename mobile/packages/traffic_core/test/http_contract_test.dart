@@ -41,6 +41,18 @@ void main() {
     expect(laws.first.fine, greaterThan(0));
     expect(await repos.laws.topics(), contains('speed'));
 
+    // New features: postponement flag, corrections, phone change, service area.
+    expect(requests.where((r) => r.status == RequestStatus.eyeExamScheduled).single.canPostponeExam, isTrue);
+    expect(await repos.users.myCorrections(), isA<List<ProfileCorrection>>());
+    await expectLater(
+      repos.users.requestPhoneChange('0919998877', 'wrong-password1'),
+      throwsA(isA<ApiException>().having((e) => e.code, 'code', ApiErrorCode.wrongPassword)),
+    );
+    await expectLater(
+      repos.incidents.report(const IncidentReport(location: GeoPoint(32.1167, 20.0667), description: 'حادث خارج طرابلس للاختبار', hasInjuries: false, photos: [])),
+      throwsA(isA<ApiException>().having((e) => e.code, 'code', ApiErrorCode.outsideServiceArea)),
+    );
+
     await repos.auth.logout();
     expect(await repos.auth.currentSession(), isNull);
   }, skip: skip);

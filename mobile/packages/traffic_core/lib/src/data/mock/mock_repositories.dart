@@ -6,6 +6,7 @@ import '../../domain/police_models.dart';
 import '../../util/geo.dart';
 import 'mock_police.dart';
 import '../../util/clock.dart';
+import '../../util/format.dart';
 import '../../util/validation.dart';
 import '../errors.dart';
 import '../repositories.dart';
@@ -161,6 +162,50 @@ class MockUserRepository implements UserRepository {
 
   @override
   Future<NotificationPrefs> updateNotificationPrefs(NotificationPrefs prefs) => simulate(() => _requireSession(db).prefs = prefs);
+
+  @override
+  Future<void> requestPhoneChange(String newPhone, String password) => simulate(() {
+        final acc = _requireSession(db);
+        if (acc.password != password) throw const ApiException(ApiErrorCode.wrongPassword);
+        if (!isLibyanPhone(newPhone) || newPhone.trim() == acc.phone) throw const ApiException(ApiErrorCode.validation);
+        if (db.accounts.any((a) => a.id != acc.id && a.status != AccountStatus.rejected && a.phone == newPhone.trim())) {
+          throw const ApiException(ApiErrorCode.conflict);
+        }
+      });
+
+  @override
+  Future<CitizenProfile> confirmPhoneChange(String newPhone, String code) => simulate(() {
+        final acc = _requireSession(db);
+        if (code.trim() != MockBackend.mockOtp) throw const ApiException(ApiErrorCode.wrongCode);
+        acc.phone = newPhone.trim();
+        return acc.toProfile();
+      });
+
+  @override
+  Future<List<ProfileCorrection>> myCorrections() =>
+      simulate(() => [...db.corrections[_requireSession(db).id] ?? const <ProfileCorrection>[]]..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+
+  @override
+  Future<ProfileCorrection> requestCorrection(CorrectionInput input) => simulate(() {
+        final acc = _requireSession(db);
+        final list = db.corrections.putIfAbsent(acc.id, () => []);
+        if (list.any((c) => c.status == CorrectionStatus.pending)) throw const ApiException(ApiErrorCode.conflict);
+        final nameChanged = input.name != null && input.name!.full != acc.name.full;
+        final idChanged = input.nationalId != null && input.nationalId != acc.nationalId;
+        final birthChanged = input.birthDate != null && dateOnly(input.birthDate!) != dateOnly(acc.birthDate);
+        if (!nameChanged && !idChanged && !birthChanged) throw const ApiException(ApiErrorCode.validation);
+        final c = ProfileCorrection(
+          id: 'corr-${list.length + 1}',
+          status: CorrectionStatus.pending,
+          reason: input.reason.trim(),
+          createdAt: Clock.now(),
+          name: nameChanged ? input.name : null,
+          nationalId: idChanged ? input.nationalId : null,
+          birthDate: birthChanged ? input.birthDate : null,
+        );
+        list.add(c);
+        return c;
+      });
 }
 
 class MockLicenseRequestRepository implements LicenseRequestRepository {
@@ -169,15 +214,60 @@ class MockLicenseRequestRepository implements LicenseRequestRepository {
 
   List<LicenseRequest> _mine() => db.requests.putIfAbsent(_requireSession(db).id, () => []);
 
+  static const _maxPostponements = 2;
+
+  /// Same rule as the API: a scheduled exam, more than 24 h away, postponed fewer than twice.
+  ExamBooking? _postponable(LicenseRequest r) {
+    if (r.awaitingExamType != null) return null;
+    final booking = switch (r.status) {
+      RequestStatus.eyeExamScheduled => r.eyeExam,
+      RequestStatus.drivingExamScheduled => r.drivingExam,
+      _ => null,
+    };
+    if (booking == null || booking.result != null) return null;
+    if (booking.dateTime.difference(Clock.now()) < const Duration(hours: 24)) return null;
+    return (db.postponements['${r.id}:${booking.type.wire}'] ?? 0) < _maxPostponements ? booking : null;
+  }
+
+  LicenseRequest _withFlag(LicenseRequest r) => r.withExamState(
+        status: r.status,
+        history: r.history,
+        eyeExam: r.eyeExam,
+        drivingExam: r.drivingExam,
+        awaitingExamType: r.awaitingExamType,
+        canPostponeExam: _postponable(r) != null,
+      );
+
   @override
   Future<List<LicenseRequest>> myRequests() =>
-      simulate(() => [..._mine()]..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+      simulate(() => _mine().map(_withFlag).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
 
   @override
   Future<LicenseRequest> get(String id) => simulate(() {
         final r = _mine().where((r) => r.id == id).firstOrNull;
         if (r == null) throw const ApiException(ApiErrorCode.notFound);
-        return r;
+        return _withFlag(r);
+      });
+
+  @override
+  Future<LicenseRequest> postponeExam(String id) => simulate(() {
+        final list = _mine();
+        final i = list.indexWhere((r) => r.id == id);
+        if (i < 0) throw const ApiException(ApiErrorCode.notFound);
+        final r = list[i];
+        final booking = _postponable(r);
+        if (booking == null) throw const ApiException(ApiErrorCode.conflict);
+        final key = '${r.id}:${booking.type.wire}';
+        db.postponements[key] = (db.postponements[key] ?? 0) + 1;
+        final eye = booking.type == ExamType.eye;
+        list[i] = r.withExamState(
+          status: r.status,
+          history: [...r.history, StatusEntry(r.status, Clock.now())],
+          eyeExam: eye ? null : r.eyeExam,
+          drivingExam: eye ? r.drivingExam : null,
+          awaitingExamType: booking.type,
+        );
+        return list[i];
       });
 
   void _validate(LicenseRequestDraft d) {
@@ -407,6 +497,8 @@ class MockIncidentRepository implements IncidentRepository {
   @override
   Future<String> report(IncidentReport report) => simulate(() {
         if (report.description.trim().length < 10 || report.photos.length > 5) throw const ApiException(ApiErrorCode.validation);
+        if (!insideTripoli(report.location)) throw const ApiException(ApiErrorCode.outsideServiceArea);
+        final nearest = ([...db.officers]..sort((a, b) => distanceKm(a.unitLocation, report.location).compareTo(distanceKm(b.unitLocation, report.location)))).firstOrNull;
         final reporter = db.sessionAccount;
         final no = db.nextNumber();
         // Citizen reports reach the police app's incoming list.
@@ -422,6 +514,7 @@ class MockIncidentRepository implements IncidentRepository {
           reporterName: reporter?.name.full ?? '',
           reporterPhone: reporter?.phone ?? '',
           photos: [for (final p in report.photos) p.bytes],
+          assignedUnit: nearest?.unitName,
         ));
         return no;
       });
@@ -436,8 +529,7 @@ class MockIncidentRepository implements IncidentRepository {
   Future<List<IncomingIncident>> incoming() => simulate(() {
         final o = _requireOfficer(db);
         final list = db.incidents
-            .where((i) => i.assignedUnit == null || i.assignedUnit == o.unitName)
-            .where((i) => distanceKm(o.unitLocation, i.location) < 100)
+            .where((i) => i.assignedUnit == o.unitName)
             .map((i) => db.incomingView(i, o.unitLocation))
             .toList()
           ..sort((a, b) => b.reportedAt.compareTo(a.reportedAt));
@@ -451,7 +543,7 @@ class MockIncidentRepository implements IncidentRepository {
   Future<IncomingIncident> startProcessing(String id) => simulate(() {
         final o = _requireOfficer(db);
         final i = _incident(id);
-        if (i.status != IncidentStatus.newReport) throw const ApiException(ApiErrorCode.conflict);
+        if (i.status != IncidentStatus.newReport || i.assignedUnit != o.unitName) throw const ApiException(ApiErrorCode.conflict);
         i
           ..status = IncidentStatus.inProgress
           ..assignedUnit = o.unitName;

@@ -39,7 +39,9 @@ class ApiFailure implements Exception {
   final String code;
   final Map<String, Object?> details;
 
-  ApiException toException() => ApiException(switch (code) {
+  ApiException toException() => ApiException(details['reason'] == 'OUTSIDE_SERVICE_AREA'
+      ? ApiErrorCode.outsideServiceArea
+      : switch (code) {
         'VALIDATION' => ApiErrorCode.validation,
         'UNAUTHORIZED' => ApiErrorCode.unauthorized,
         'NOT_FOUND' => ApiErrorCode.notFound,
@@ -214,7 +216,23 @@ LicenseRequest _request(Map<String, Object?> j) => LicenseRequest(
       retryAvailableFrom: _dateOpt(j['retryAvailableFrom']),
       paperLicenseNumber: j['paperLicenseNumber'] as String?,
       renewedLicenseNo: j['renewedLicenseNo'] as String?,
+      awaitingExamType: j['awaitingExamType'] == null ? null : ExamType.fromWire(j['awaitingExamType']! as String),
+      canPostponeExam: j['canPostponeExam'] as bool? ?? false,
     );
+
+ProfileCorrection _correction(Map<String, Object?> j) {
+  final requested = _m(j['requested']);
+  return ProfileCorrection(
+    id: j['id']! as String,
+    status: CorrectionStatus.fromWire(j['status']! as String),
+    reason: j['reason']! as String,
+    createdAt: _dt(j['createdAt']),
+    name: requested['name'] == null ? null : _name(requested['name']),
+    nationalId: requested['nationalId'] as String?,
+    birthDate: _dateOpt(requested['birthDate']),
+    rejectionReason: j['rejectionReason'] as String?,
+  );
+}
 
 LicenseDocument _license(Map<String, Object?> j) => LicenseDocument(
       id: j['id']! as String,
@@ -310,7 +328,7 @@ class HttpAuthRepository implements AuthRepository {
       return switch (f.code) {
         'ACCOUNT_PENDING' => LoginPending(f.details['requestNo'] as String? ?? ''),
         'ACCOUNT_REJECTED' => LoginRejected(f.details['reason'] as String? ?? ''),
-        'ACCOUNT_SUSPENDED' => const LoginSuspended(),
+        'ACCOUNT_SUSPENDED' => LoginSuspended(reason: f.details['reason'] as String?),
         'PHONE_REQUIRED' => const LoginNeedsPhone(),
         'INVALID_CREDENTIALS' => LoginInvalid((f.details['attemptsLeft'] as num?)?.toInt() ?? 0),
         'LOCKED' => LoginLocked(_dtOpt(f.details['until']) ?? DateTime.now().add(const Duration(minutes: 5))),
@@ -443,6 +461,25 @@ class HttpUserRepository implements UserRepository {
         Principal.citizen,
         body: {'requests': prefs.requests, 'exams': prefs.exams, 'violations': prefs.violations},
       )));
+
+  @override
+  Future<void> requestPhoneChange(String newPhone, String password) =>
+      api.call('POST', '/citizen/me/phone/request', Principal.citizen, body: {'newPhone': newPhone.trim(), 'password': password});
+
+  @override
+  Future<CitizenProfile> confirmPhoneChange(String newPhone, String code) async =>
+      _profile(_m(await api.call('POST', '/citizen/me/phone/confirm', Principal.citizen, body: {'newPhone': newPhone.trim(), 'code': code.trim()})));
+
+  @override
+  Future<List<ProfileCorrection>> myCorrections() async => (await api.getList('/citizen/me/corrections', Principal.citizen)).map(_correction).toList();
+
+  @override
+  Future<ProfileCorrection> requestCorrection(CorrectionInput input) async => _correction(_m(await api.call('POST', '/citizen/me/corrections', Principal.citizen, body: {
+        if (input.name != null) 'name': input.name!.toJson(),
+        if (input.nationalId != null) 'nationalId': input.nationalId,
+        if (input.birthDate != null) 'birthDate': _isoDate(input.birthDate!),
+        'reason': input.reason.trim(),
+      })));
 }
 
 Map<String, Object?> _draft(LicenseRequestDraft d) => {
@@ -480,6 +517,10 @@ class HttpLicenseRequestRepository implements LicenseRequestRepository {
   @override
   Future<LicenseRequest> resubmit(String id, LicenseRequestDraft draft) async =>
       _request(_m(await api.call('PUT', '/citizen/requests/${Uri.encodeComponent(id)}', Principal.citizen, body: _draft(draft))));
+
+  @override
+  Future<LicenseRequest> postponeExam(String id) async =>
+      _request(_m(await api.call('POST', '/citizen/requests/${Uri.encodeComponent(id)}/postpone-exam', Principal.citizen)));
 }
 
 class HttpExamRepository implements ExamRepository {

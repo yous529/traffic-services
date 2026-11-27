@@ -12,6 +12,8 @@ import { useListState } from '../../components/ui/useListState';
 import { SelectField } from '../../components/ui/fields';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { LoadingRegion, QueryState, SkeletonBlock } from '../../components/ui/states';
+import { useCan } from '../auth/session';
+import { OverdueTab } from './OverdueTab';
 
 function ViolationsTab() {
   const { violations } = useRepositories();
@@ -73,7 +75,8 @@ function PaymentsTab() {
 
 export default function ViolationsPage() {
   const { violations } = useRepositories();
-  const [tab, setTab] = useState<'violations' | 'payments'>('violations');
+  const canCollect = useCan('manage_collections');
+  const [tab, setTab] = useState<'violations' | 'payments' | 'overdue'>('violations');
   const summary = useQuery({ queryKey: ['violationSummary'], queryFn: () => violations.summary() });
   return (
     <div className="flex flex-col gap-6">
@@ -105,9 +108,10 @@ export default function ViolationsPage() {
           tabs={[
             { value: 'violations', label: t('violations.tabViolations') },
             { value: 'payments', label: t('violations.tabPayments') },
+            ...(canCollect ? [{ value: 'overdue' as const, label: t('violations.overdueTab') }] : []),
           ]}
         />
-        {tab === 'violations' ? <ViolationsTab /> : <PaymentsTab />}
+        {tab === 'violations' ? <ViolationsTab /> : tab === 'payments' ? <PaymentsTab /> : <OverdueTab />}
       </div>
     </div>
   );

@@ -692,5 +692,53 @@
   "employeeNo": "الرقم الوظيفي",
   "unit": "الوحدة",
   "logoutConfirmPolice": "هل تريد تسجيل الخروج من التطبيق؟",
-  "officerName": "الاسم"
+  "officerName": "الاسم",
+  "outsideServiceArea": "الموقع خارج نطاق الخدمة. المنظومة تغطي مدينة طرابلس فقط.",
+  "loginSuspendedReason": "هذا الحساب موقوف. السبب: {reason}",
+  "@loginSuspendedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "postponeExam": "تأجيل الموعد",
+  "postponeConfirmTitle": "تأجيل موعد الامتحان",
+  "postponeConfirmBody": "سيُلغى موعدك الحالي ويُتاح مقعدك لغيرك، ثم تحدد الإدارة موعداً جديداً وتُشعرك به. يمكنك التأجيل مرتين كحد أقصى، وقبل الموعد بـ24 ساعة على الأقل.",
+  "examPostponedToast": "تم إلغاء الموعد. ستحدد الإدارة موعداً جديداً.",
+  "awaitingNewExamDate": "بانتظار تحديد موعد جديد من الإدارة",
+  "currentAppointment": "موعدك الحالي",
+  "cannotPostpone": "لا يمكن التأجيل الآن: إما أن الموعد بعد أقل من 24 ساعة، أو استُنفد عدد مرات التأجيل.",
+  "changePhone": "تغيير رقم الهاتف",
+  "fieldNewPhone": "رقم الهاتف الجديد",
+  "sendCode": "إرسال الرمز",
+  "codeSentTo": "أُرسل رمز التحقق إلى {phone}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneChanged": "تم تغيير رقم الهاتف.",
+  "phoneTaken": "هذا الرقم مسجّل لحساب آخر.",
+  "correctionTitle": "طلب تصحيح البيانات",
+  "correctionHint": "الاسم والرقم الوطني وتاريخ الميلاد اعتُمدت من الإدارة عند فتح الحساب، فلا تُعدَّل إلا بعد مراجعة طلبك.",
+  "correctionReason": "سبب التصحيح",
+  "submitCorrection": "إرسال الطلب",
+  "correctionSent": "أُرسل طلبك وسيراجعه موظف الحسابات.",
+  "correctionNothingChanged": "لم تغيّر أي بيانات.",
+  "correctionAlreadyPending": "لديك طلب تصحيح قيد المراجعة.",
+  "myCorrections": "طلباتي السابقة",
+  "correctionPending": "قيد المراجعة",
+  "correctionApproved": "معتمد",
+  "correctionRejected": "مرفوض",
+  "correctionRequested": "المطلوب: {changes}",
+  "@correctionRequested": {
+    "placeholders": {
+      "changes": {
+        "type": "String"
+      }
+    }
+  }
 }

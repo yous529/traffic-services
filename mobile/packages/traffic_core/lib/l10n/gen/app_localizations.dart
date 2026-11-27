@@ -2517,6 +2517,168 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الاسم'**
   String get officerName;
+
+  /// No description provided for @outsideServiceArea.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع خارج نطاق الخدمة. المنظومة تغطي مدينة طرابلس فقط.'**
+  String get outsideServiceArea;
+
+  /// No description provided for @loginSuspendedReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب موقوف. السبب: {reason}'**
+  String loginSuspendedReason(String reason);
+
+  /// No description provided for @postponeExam.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأجيل الموعد'**
+  String get postponeExam;
+
+  /// No description provided for @postponeConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأجيل موعد الامتحان'**
+  String get postponeConfirmTitle;
+
+  /// No description provided for @postponeConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُلغى موعدك الحالي ويُتاح مقعدك لغيرك، ثم تحدد الإدارة موعداً جديداً وتُشعرك به. يمكنك التأجيل مرتين كحد أقصى، وقبل الموعد بـ24 ساعة على الأقل.'**
+  String get postponeConfirmBody;
+
+  /// No description provided for @examPostponedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الموعد. ستحدد الإدارة موعداً جديداً.'**
+  String get examPostponedToast;
+
+  /// No description provided for @awaitingNewExamDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار تحديد موعد جديد من الإدارة'**
+  String get awaitingNewExamDate;
+
+  /// No description provided for @currentAppointment.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدك الحالي'**
+  String get currentAppointment;
+
+  /// No description provided for @cannotPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن التأجيل الآن: إما أن الموعد بعد أقل من 24 ساعة، أو استُنفد عدد مرات التأجيل.'**
+  String get cannotPostpone;
+
+  /// No description provided for @changePhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير رقم الهاتف'**
+  String get changePhone;
+
+  /// No description provided for @fieldNewPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف الجديد'**
+  String get fieldNewPhone;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الرمز'**
+  String get sendCode;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل رمز التحقق إلى {phone}'**
+  String codeSentTo(String phone);
+
+  /// No description provided for @phoneChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير رقم الهاتف.'**
+  String get phoneChanged;
+
+  /// No description provided for @phoneTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرقم مسجّل لحساب آخر.'**
+  String get phoneTaken;
+
+  /// No description provided for @correctionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب تصحيح البيانات'**
+  String get correctionTitle;
+
+  /// No description provided for @correctionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم والرقم الوطني وتاريخ الميلاد اعتُمدت من الإدارة عند فتح الحساب، فلا تُعدَّل إلا بعد مراجعة طلبك.'**
+  String get correctionHint;
+
+  /// No description provided for @correctionReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب التصحيح'**
+  String get correctionReason;
+
+  /// No description provided for @submitCorrection.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب'**
+  String get submitCorrection;
+
+  /// No description provided for @correctionSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل طلبك وسيراجعه موظف الحسابات.'**
+  String get correctionSent;
+
+  /// No description provided for @correctionNothingChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تغيّر أي بيانات.'**
+  String get correctionNothingChanged;
+
+  /// No description provided for @correctionAlreadyPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك طلب تصحيح قيد المراجعة.'**
+  String get correctionAlreadyPending;
+
+  /// No description provided for @myCorrections.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي السابقة'**
+  String get myCorrections;
+
+  /// No description provided for @correctionPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get correctionPending;
+
+  /// No description provided for @correctionApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمد'**
+  String get correctionApproved;
+
+  /// No description provided for @correctionRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get correctionRejected;
+
+  /// No description provided for @correctionRequested.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب: {changes}'**
+  String correctionRequested(String changes);
 }
 
 class _AppLocalizationsDelegate

@@ -3,7 +3,7 @@ import type { Session, StaffUser } from '../../domain/models';
 import { fullName } from '../../lib/format';
 import { ApiError } from '../errors';
 import { simulate } from './config';
-import { findOr404, nextId, paginate, type MockDb, type MockStaff } from './db';
+import { currentStaffName, findOr404, nextId, paginate, type MockDb, type MockStaff } from './db';
 
 const SESSION_KEY = 'traffic-admin.session';
 
@@ -143,6 +143,37 @@ export function createUserRepository(db: MockDb): UserRepository {
       }),
 
     listUnits: () => simulate(() => db.units),
+
+    listCorrections: (status) =>
+      simulate(() => db.corrections.filter((c) => !status || c.status === status).sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+    approveCorrection: (id) =>
+      simulate(() => {
+        const c = findOr404(db.corrections, id);
+        if (c.status !== 'PENDING') throw new ApiError('CONFLICT');
+        const account = findOr404(db.accounts, c.citizenId);
+        if (c.requested.nationalId && db.accounts.some((a) => a.id !== account.id && a.status === 'ACTIVE' && a.nationalId === c.requested.nationalId)) {
+          throw new ApiError('CONFLICT');
+        }
+        if (c.requested.name) account.name = c.requested.name;
+        if (c.requested.nationalId) account.nationalId = c.requested.nationalId;
+        if (c.requested.birthDate) account.birthDate = c.requested.birthDate;
+        c.status = 'APPROVED';
+        c.reviewedBy = currentStaffName(db);
+        c.reviewedAt = new Date().toISOString();
+        return c;
+      }),
+
+    rejectCorrection: (id, reason) =>
+      simulate(() => {
+        const c = findOr404(db.corrections, id);
+        if (c.status !== 'PENDING' || !reason.trim()) throw new ApiError('CONFLICT');
+        c.status = 'REJECTED';
+        c.rejectionReason = reason.trim();
+        c.reviewedBy = currentStaffName(db);
+        c.reviewedAt = new Date().toISOString();
+        return c;
+      }),
 
     getPermissionMatrix: () => simulate(() => db.matrix),
 

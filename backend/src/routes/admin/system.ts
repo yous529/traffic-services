@@ -155,6 +155,7 @@ export const adminSystemRoutes: FastifyPluginAsyncZod = async (app) => {
     birthCertValidityDays: z.number().int().min(1).max(3650),
     emergencyNumber: z.string().trim().regex(/^\d{3,12}$/),
     contactNumber: z.string().trim().regex(/^\d{6,12}$/),
+    paymentGraceDays: z.number().int().min(1).max(365),
     smsTemplates: z.array(z.object({ id: z.string().max(40), title: z.string().trim().min(1).max(80), body: z.string().trim().min(1).max(500) })).max(20),
   });
 

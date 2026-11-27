@@ -7,7 +7,8 @@ import { errorMessage, useInvalidateAll } from '../../lib/queries';
 import { useRepositories } from '../../data';
 import { ACCOUNT_STATUSES, CITIES } from '../../domain/enums';
 import type { AccountRequest } from '../../domain/models';
-import { Card, Alert, DefinitionList } from '../../components/ui/layout';
+import { Card, Alert, DefinitionList, Tabs } from '../../components/ui/layout';
+import { CorrectionsTab } from './CorrectionsTab';
 import { DataTable, TableToolbar, type Column } from '../../components/ui/DataTable';
 import { useListState } from '../../components/ui/useListState';
 import { SelectField } from '../../components/ui/fields';
@@ -91,6 +92,11 @@ function AccountDrawer({ id, onClose }: { id: string; onClose: () => void }) {
                 {t('accounts.rejectionReason')}: {account.rejectionReason}
               </Alert>
             )}
+            {account.suspensionReason && (
+              <Alert tone="danger">
+                {t('accounts.suspensionReason')}: {account.suspensionReason}
+              </Alert>
+            )}
           </div>
         )}
       </QueryState>
@@ -128,6 +134,10 @@ export default function AccountsPage() {
   const { users } = useRepositories();
   const list = useListState({ status: 'PENDING' });
   const drawer = useDrawerParam();
+  // Notifications link to ?tab=corrections.
+  const [tab, setTab] = useState<'accounts' | 'corrections'>(() =>
+    new URLSearchParams(window.location.search).get('tab') === 'corrections' ? 'corrections' : 'accounts',
+  );
   const query = useQuery({ queryKey: ['accounts', list.params], queryFn: () => users.listAccountRequests(list.params), placeholderData: keepPreviousData });
 
   const columns: Column<AccountRequest>[] = [
@@ -142,6 +152,18 @@ export default function AccountsPage() {
 
   return (
     <div>
+      <Tabs
+        label={t('accounts.title')}
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: 'accounts', label: t('accounts.title') },
+          { value: 'corrections', label: t('accounts.correctionsTab') },
+        ]}
+      />
+      {tab === 'corrections' ? (
+        <CorrectionsTab />
+      ) : (
       <Card padded={false}>
         <TableToolbar list={list} searchPlaceholder={t('accounts.searchPlaceholder')}>
           <div className="w-sidebarWidth">
@@ -165,6 +187,7 @@ export default function AccountsPage() {
         </TableToolbar>
         <DataTable caption={t('accounts.title')} columns={columns} query={query} list={list} rowKey={(a) => a.id} rowLabel={(a) => fullName(a.name)} onRowClick={(a) => drawer.open(a.id)} />
       </Card>
+      )}
       {drawer.id && <AccountDrawer key={drawer.id} id={drawer.id} onClose={drawer.close} />}
     </div>
   );

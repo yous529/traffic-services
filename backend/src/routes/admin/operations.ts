@@ -1,12 +1,13 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { principalOf, requirePermission } from '../../context.js';
-import { adminIncident, adminPayment, adminViolation, incidentInclude, law, violationInclude } from '../../dto.js';
+import { adminIncident, adminPayment, adminViolation, incidentInclude, law, unit, violationInclude } from '../../dto.js';
+import { assignWaitingIncidents, rankUnits, refreshUnitStatusAfterIncident } from '../../services/dispatch.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { businessRange } from '../../lib/dates.js';
 import { conflict, notFound } from '../../lib/errors.js';
 import { isoDateParam, listQuery, orderFor, pageArgs, pageOf } from '../../lib/paging.js';
-import { money } from '../../lib/util.js';
+import { distanceKm, money, round1 } from '../../lib/util.js';
 import { audit } from '../../services/notify.js';
 
 const idParam = z.object({ id: z.string().max(64) });
@@ -115,23 +116,75 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod = async (app) => {
     return adminIncident(row, files);
   });
 
+  // Dispatch is automatic (services/dispatch.ts). The operator sees the ranked units
+  // and may reassign — always with a reason, which is kept in the assignment log.
+  app.get('/incidents/:id/candidates', { preHandler: incidents, schema: { tags: ['admin'], summary: 'Units ranked for an incident (status, distance, load)', params: idParam } }, async (request) => {
+    const incident = await db.incident.findUnique({ where: { id: request.params.id } });
+    if (!incident) throw notFound('incident');
+    return rankUnits(db, incident.lat, incident.lng);
+  });
+
   app.post(
-    '/incidents/:id/assign',
-    { preHandler: incidents, schema: { tags: ['admin'], summary: 'Manually (re)assign an open incident to a unit', params: idParam, body: z.object({ unitId: z.string().max(64) }) } },
+    '/incidents/:id/reassign',
+    {
+      preHandler: incidents,
+      schema: {
+        tags: ['admin'],
+        summary: 'Override the automatic assignment (mandatory reason)',
+        params: idParam,
+        body: z.object({ unitId: z.string().max(64), reason: z.string().trim().min(5).max(500) }),
+      },
+    },
     async (request) => {
       const staff = principalOf(request).staff;
       await db.$transaction(async (tx) => {
         const unit = await tx.unit.findUnique({ where: { id: request.body.unitId } });
         if (!unit) throw notFound('unit');
-        const exists = await tx.incident.count({ where: { id: request.params.id } });
-        if (!exists) throw notFound('incident');
-        const { count } = await tx.incident.updateMany({ where: { id: request.params.id, status: { not: 'CLOSED' } }, data: { assignedUnitId: unit.id } });
+        if (unit.status === 'OFF_DUTY') throw conflict('UNIT_OFF_DUTY');
+        const incident = await tx.incident.findUnique({ where: { id: request.params.id } });
+        if (!incident) throw notFound('incident');
+        if (incident.assignedUnitId === unit.id) throw conflict('ALREADY_ASSIGNED_TO_UNIT');
+        const previousUnit = incident.assignedUnitId;
+        // An incident already being handled goes back to NEW for the new unit.
+        const { count } = await tx.incident.updateMany({
+          where: { id: incident.id, status: { not: 'CLOSED' } },
+          data: { assignedUnitId: unit.id, status: 'NEW' },
+        });
         if (count !== 1) throw conflict('INCIDENT_CLOSED');
-        await tx.incidentAssignment.create({ data: { incidentId: request.params.id, unitId: unit.id, byStaffId: staff.id, manual: true } });
-        await audit(tx, staff.id, 'incident.assign', 'Incident', request.params.id, { unitId: unit.id });
+        await tx.incidentAssignment.create({
+          data: {
+            incidentId: incident.id,
+            unitId: unit.id,
+            byStaffId: staff.id,
+            manual: true,
+            reason: request.body.reason,
+            distanceKm: round1(distanceKm(unit.lat, unit.lng, incident.lat, incident.lng)),
+          },
+        });
+        if (previousUnit) await refreshUnitStatusAfterIncident(tx, previousUnit);
+        await audit(tx, staff.id, 'incident.reassign', 'Incident', incident.id, { unitId: unit.id, reason: request.body.reason });
       });
       const row = await db.incident.findUniqueOrThrow({ where: { id: request.params.id }, include: incidentInclude });
       return adminIncident(row, files);
+    },
+  );
+
+  app.put(
+    '/units/:id/status',
+    {
+      preHandler: incidents,
+      schema: { tags: ['admin'], summary: "Set a unit's operational status (operator context)", params: idParam, body: z.object({ status: z.enum(['AVAILABLE', 'BUSY', 'OFF_DUTY']) }) },
+    },
+    async (request) => {
+      const staff = principalOf(request).staff;
+      const updated = await db.$transaction(async (tx) => {
+        const u = await tx.unit.update({ where: { id: request.params.id }, data: { status: request.body.status, statusChangedAt: new Date() } });
+        await audit(tx, staff.id, 'unit.status', 'Unit', u.id, { status: u.status });
+        return u;
+      });
+      // A unit back in service picks up incidents that were waiting for one.
+      if (updated.status === 'AVAILABLE') await assignWaitingIncidents(db);
+      return unit(updated);
     },
   );
 

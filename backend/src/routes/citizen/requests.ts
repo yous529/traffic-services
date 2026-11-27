@@ -2,12 +2,12 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { me } from '../../context.js';
 import { nextNumber, type Tx } from '../../db.js';
-import { citizenRequest, requestInclude } from '../../dto.js';
+import { citizenRequest, postponableBooking, requestInclude } from '../../dto.js';
 import type { Citizen, FileType } from '../../generated/prisma/client.js';
-import { ageOn, dateToIso, daysBetween, isIsoDate, isoToDate, todayIso } from '../../lib/dates.js';
+import { ageOn, clock, dateToIso, daysBetween, isIsoDate, isoToDate, todayIso } from '../../lib/dates.js';
 import { AppError, conflict, notFound } from '../../lib/errors.js';
 import { BLOCKING_STATUSES, settingsOf, transition } from '../../services/licensing.js';
-import { messages, notifyStaffWith } from '../../services/notify.js';
+import { messages, notifyCitizen, notifyStaffWith } from '../../services/notify.js';
 import { nameSchema, phoneSchema } from './auth.js';
 
 const LICENSE_DOCS: FileType[] = ['ID_OR_PASSPORT', 'BIRTH_CERT', 'RESIDENCE_CERT', 'PERSONAL_PHOTO', 'CRIMINAL_RECORD_CERT'];
@@ -148,6 +148,39 @@ export const citizenRequestRoutes: FastifyPluginAsyncZod = async (app) => {
     const row = await db.licenseRequest.findUniqueOrThrow({ where: { id }, include: requestInclude });
     return reply.status(201).send(citizenRequest(row, files));
   });
+
+  app.post(
+    '/requests/:id/postpone-exam',
+    {
+      config: { rateLimit: { max: 10, timeWindow: '1 hour' } },
+      schema: {
+        tags: ['citizen'],
+        summary: 'Cancel the current exam appointment (more than 24 h before it, at most twice); the administration sets a new date',
+        params: z.object({ id: z.string().max(64) }),
+      },
+    },
+    async (request) => {
+      const citizen = me(request);
+      await db.$transaction(async (tx) => {
+        const r = await tx.licenseRequest.findFirst({ where: { id: request.params.id, citizenId: citizen.id }, include: requestInclude });
+        if (!r) throw notFound('request');
+        const booking = postponableBooking(r, clock.now());
+        if (!booking) throw conflict('CANNOT_POSTPONE');
+        const cancelled = await tx.examBooking.updateMany({ where: { id: booking.id, cancelledAt: null, result: null }, data: { cancelledAt: clock.now() } });
+        if (cancelled.count !== 1) throw conflict('CANNOT_POSTPONE');
+        // Free the seat for someone else.
+        await tx.$executeRaw`UPDATE ExamSlot SET booked = booked - 1 WHERE id = ${booking.slotId} AND booked > 0`;
+        await tx.licenseRequest.update({ where: { id: r.id }, data: { pendingExamType: booking.type, retryAvailableFrom: null } });
+        await tx.statusHistory.create({
+          data: { requestId: r.id, status: r.status, actorType: 'CITIZEN', actorName: citizen.fullName, note: 'تأجيل الموعد بطلب المواطن' },
+        });
+        await notifyCitizen(tx, citizen.id, 'exams', messages.examPostponed(r.id));
+        await notifyStaffWith(tx, 'manage_exams', messages.staffExamPostponed(r.id, r.requestNo));
+      });
+      const row = await db.licenseRequest.findUniqueOrThrow({ where: { id: request.params.id }, include: requestInclude });
+      return citizenRequest(row, files);
+    },
+  );
 
   app.put(
     '/requests/:id',

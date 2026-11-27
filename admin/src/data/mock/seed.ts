@@ -45,30 +45,23 @@ const MALE = ['محمد', 'أحمد', 'علي', 'عبدالله', 'عمر', 'خ�
 const FEMALE = ['فاطمة', 'عائشة', 'مريم', 'خديجة', 'سارة', 'نورا', 'أسماء', 'هدى', 'سعاد', 'آمنة', 'زينب', 'حنان', 'رحاب', 'إيناس'];
 const FAMILIES = ['الورفلي', 'المصراتي', 'الترهوني', 'الزنتاني', 'البرعصي', 'العبيدي', 'المقريف', 'الشريف', 'الفيتوري', 'بن غلبون', 'الغرياني', 'السويحلي', 'الكبتي', 'المنقوش', 'الطرابلسي', 'الزوي', 'المحجوب', 'بالخير', 'الحاسي', 'الدرسي', 'الككلي', 'الفرجاني', 'القماطي', 'الشتيوي'];
 const STREETS: Record<City, string[]> = {
-  طرابلس: ['طريق الشط', 'طريق المطار', 'شارع عمر المختار', 'الطريق الدائري الثالث', 'طريق السواني', 'شارع الجمهورية'],
-  بنغازي: ['شارع جمال عبدالناصر', 'طريق النهر', 'شارع دبي', 'الطريق الدائري الرابع'],
-  مصراتة: ['الطريق الساحلي', 'شارع طرابلس', 'طريق الكورنيش'],
-  الزاوية: ['الطريق الساحلي', 'شارع الجامعة'],
-  سبها: ['شارع جمال عبدالناصر', 'طريق المطار'],
-  البيضاء: ['شارع الجامعة', 'الطريق الدائري'],
-  زليتن: ['الطريق الساحلي', 'شارع سيدي عبدالسلام'],
-  صبراتة: ['الطريق الساحلي', 'شارع الآثار'],
-  غريان: ['طريق الجبل', 'شارع السوق'],
-  سرت: ['الطريق الساحلي', 'شارع دبي'],
+  'سوق الجمعة': ['طريق الشط', 'شارع عمر بن الخطاب', 'طريق المعهد'],
+  'أبو سليم': ['طريق المطار', 'شارع الهضبة', 'الطريق الدائري الثاني'],
+  'حي الأندلس': ['شارع قرجي', 'طريق قرقارش', 'الطريق الساحلي'],
+  'عين زارة': ['طريق عين زارة', 'الطريق الدائري الثالث', 'طريق الشوك'],
+  'قصر بن غشير': ['طريق المطار', 'طريق السواني', 'الطريق الرئيسي'],
+  'خلة الفرجان': ['طريق خلة الفرجان', 'شارع المشروع', 'الطريق الدائري الثالث'],
 };
+/** Approximate centre of each Tripoli area. */
 const CITY_COORDS: Record<City, [number, number]> = {
-  طرابلس: [32.8872, 13.1913],
-  بنغازي: [32.1167, 20.0667],
-  مصراتة: [32.3754, 15.0925],
-  الزاوية: [32.7571, 12.7278],
-  سبها: [27.0377, 14.4283],
-  البيضاء: [32.7627, 21.7551],
-  زليتن: [32.4674, 14.5687],
-  صبراتة: [32.7933, 12.4885],
-  غريان: [32.1722, 13.0203],
-  سرت: [31.2089, 16.5887],
+  'سوق الجمعة': [32.8948, 13.2361],
+  'أبو سليم': [32.8429, 13.1872],
+  'حي الأندلس': [32.8737, 13.1136],
+  'عين زارة': [32.8059, 13.2420],
+  'قصر بن غشير': [32.7012, 13.1772],
+  'خلة الفرجان': [32.8250, 13.1460],
 };
-const CENTERS = ['مركز طرابلس للفحص والامتحانات', 'مركز بنغازي للترخيص', 'مركز مصراتة للترخيص'];
+const CENTERS = ['مركز طرابلس للفحص والامتحانات', 'مركز سوق الجمعة للترخيص', 'مركز أبو سليم للترخيص'];
 
 const LAWS: [number, string, string, number][] = [
   [12, 'speed', 'تجاوز السرعة المقررة بما لا يزيد على 20 كم/س', 50],
@@ -148,7 +141,7 @@ export function createSeed(): MockDb {
       LICENSE_OFFICER: ['view_dashboard', 'manage_accounts', 'manage_license_requests', 'manage_issuance', 'view_reports'],
       EXAM_OFFICER: ['view_dashboard', 'manage_exams', 'view_reports'],
       OPERATIONS_OFFICER: ['view_dashboard', 'manage_incidents', 'manage_laws'],
-      FINANCE_OFFICER: ['view_dashboard', 'view_violations', 'view_reports'],
+      FINANCE_OFFICER: ['view_dashboard', 'view_violations', 'manage_collections', 'view_reports'],
       TRAFFIC_OFFICER: [],
     },
     settings: {
@@ -160,26 +153,27 @@ export function createSeed(): MockDb {
       birthCertValidityDays: 365,
       emergencyNumber: '1515',
       contactNumber: '0213334455',
+      paymentGraceDays: 30,
       smsTemplates: SMS_TEMPLATES,
     },
     notifications: [],
+    corrections: [],
     centers: CENTERS,
     counters: { request: 4300, account: 1200, violation: 8800, receipt: 5100, incident: 640 },
     sessionUserId: null,
   };
 
   /* ---------- units & staff ---------- */
-  const unitCities: City[] = ['طرابلس', 'طرابلس', 'طرابلس', 'بنغازي', 'بنغازي', 'مصراتة', 'الزاوية', 'سبها', 'البيضاء', 'زليتن'];
-  const unitCount: Partial<Record<City, number>> = {};
-  db.units = unitCities.map((city, i): Unit => {
-    unitCount[city] = (unitCount[city] ?? 0) + 1;
+  // One patrol unit per Tripoli area, named after it.
+  db.units = CITIES.map((city, i): Unit => {
     const [lat, lng] = CITY_COORDS[city];
     return {
       id: `unit-${i + 1}`,
-      name: `دورية ${city} ${unitCount[city]}`,
+      name: `دورية ${city}`,
       city,
-      lat: lat + (rnd() - 0.5) * 0.06,
-      lng: lng + (rnd() - 0.5) * 0.06,
+      lat: lat + (rnd() - 0.5) * 0.004,
+      lng: lng + (rnd() - 0.5) * 0.004,
+      status: 'AVAILABLE',
     };
   });
 
@@ -235,7 +229,7 @@ export function createSeed(): MockDb {
     do phone = `${pick(['091', '092', '094'])}${digits(7)}`;
     while (usedPhones.has(phone));
     usedPhones.add(phone);
-    const city: City = rnd() < 0.4 ? 'طرابلس' : pick(CITIES);
+    const city: City = pick(CITIES);
     return { id: `citizen-${i + 1}`, name, nationalId, gender: female ? 'FEMALE' : 'MALE', phone, birthDate, city, photoUrl: personPhoto(i, female) };
   };
 
@@ -544,10 +538,10 @@ export function createSeed(): MockDb {
   let ii = 0;
   for (const [status, count] of incidentPlan) {
     for (let k = 0; k < count; k += 1) {
-      const city: City = ii % 3 === 2 ? pick(['بنغازي', 'مصراتة', 'الزاوية'] as const) : 'طرابلس';
+      const city: City = pick(CITIES);
       const [lat0, lng0] = CITY_COORDS[city];
-      const lat = lat0 + (rnd() - 0.5) * 0.08;
-      const lng = lng0 + (rnd() - 0.5) * 0.08;
+      const lat = lat0 + (rnd() - 0.5) * 0.02;
+      const lng = lng0 + (rnd() - 0.5) * 0.02;
       const minutesAgo = status === 'NEW' ? int(3, 50) : status === 'IN_PROGRESS' ? int(40, 180) : int(300, 4000);
       const createdAt = new Date(clock.now().getTime() - minutesAgo * 60_000).toISOString();
       const reporter = pick(activeCitizens);
@@ -573,6 +567,25 @@ export function createSeed(): MockDb {
       });
       ii += 1;
     }
+  }
+
+  // Units handling an incident are busy (as the officer app reports live).
+  for (const unit of db.units) {
+    if (db.incidents.some((i) => i.status === 'IN_PROGRESS' && i.assignedUnitId === unit.id)) unit.status = 'BUSY';
+  }
+
+  /* ---------- an identity-correction request awaiting review ---------- */
+  const corrector = active[1];
+  if (corrector) {
+    db.corrections.push({
+      id: 'corr-1',
+      citizenId: corrector.id,
+      status: 'PENDING',
+      reason: 'خطأ في تاريخ الميلاد عند التسجيل',
+      createdAt: new Date(clock.now().getTime() - 5 * 3_600_000).toISOString(),
+      current: { name: corrector.name, nationalId: corrector.nationalId, birthDate: corrector.birthDate },
+      requested: { birthDate: addDays(corrector.birthDate, 1) },
+    });
   }
 
   /* ---------- notifications ---------- */

@@ -249,7 +249,11 @@ export const adminLicensingRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 
   app.get('/exams/awaiting-slot', { preHandler: exams, schema: { tags: ['admin'], summary: 'Requests waiting for the exam officer to pick a slot' } }, async () => {
-    const rows = await db.licenseRequest.findMany({ where: { pendingExamType: { not: null } }, include: { citizen: true }, orderBy: { retryAvailableFrom: 'asc' } });
+    const rows = await db.licenseRequest.findMany({
+      where: { pendingExamType: { not: null } },
+      include: { citizen: true, bookings: { select: { type: true, cancelledAt: true }, orderBy: { createdAt: 'asc' } } },
+      orderBy: { retryAvailableFrom: 'asc' },
+    });
     const today = todayIso();
     return rows
       .map((r) => ({
@@ -260,6 +264,8 @@ export const adminLicensingRoutes: FastifyPluginAsyncZod = async (app) => {
         citizenName: { first: r.citizen.firstName, father: r.citizen.fatherName, grandfather: r.citizen.grandfatherName, family: r.citizen.familyName },
         availableFrom: r.retryAvailableFrom ? dateToIso(r.retryAvailableFrom) : today,
         isRetake: r.status === 'EYE_EXAM_FAILED' || r.status === 'DRIVING_EXAM_FAILED',
+        // The citizen cancelled the last appointment of this type.
+        isPostponed: Boolean(r.bookings.filter((b) => b.type === r.pendingExamType).at(-1)?.cancelledAt),
       }))
       .sort((a, b) => a.availableFrom.localeCompare(b.availableFrom));
   });
@@ -268,6 +274,7 @@ export const adminLicensingRoutes: FastifyPluginAsyncZod = async (app) => {
     const rows = await db.examBooking.findMany({
       where: {
         result: null,
+        cancelledAt: null,
         slot: { date: { lte: isoToDate(todayIso()) } },
         request: { status: { in: ['EYE_EXAM_SCHEDULED', 'DRIVING_EXAM_SCHEDULED'] } },
       },
@@ -275,7 +282,7 @@ export const adminLicensingRoutes: FastifyPluginAsyncZod = async (app) => {
       orderBy: [{ slot: { date: 'asc' } }, { slot: { time: 'asc' } }],
     });
     // Only the current booking of each type counts (older ones were superseded by a retake).
-    const latest = await db.examBooking.groupBy({ by: ['requestId', 'type'], where: { requestId: { in: rows.map((r) => r.requestId) } }, _max: { createdAt: true } });
+    const latest = await db.examBooking.groupBy({ by: ['requestId', 'type'], where: { requestId: { in: rows.map((r) => r.requestId) }, cancelledAt: null }, _max: { createdAt: true } });
     const isLatest = (b: (typeof rows)[number]) =>
       latest.some((l) => l.requestId === b.requestId && l.type === b.type && l._max.createdAt?.getTime() === b.createdAt.getTime());
     return rows.filter(isLatest).map((b) => ({
@@ -313,10 +320,11 @@ export const adminLicensingRoutes: FastifyPluginAsyncZod = async (app) => {
         if (slotIso < todayIso() || (r.retryAvailableFrom && slotIso < dateToIso(r.retryAvailableFrom))) throw conflict('SLOT_TOO_EARLY');
         const booked = await bookSlot(tx, r.id, slot.id, slot.type);
         if (slot.type === 'EYE') {
-          await transition(tx, r.id, ['EYE_EXAM_FAILED'], 'EYE_EXAM_SCHEDULED', actorOf(staff));
+          // From a failed attempt, or a postponed appointment (status stays EYE_EXAM_SCHEDULED).
+          await transition(tx, r.id, ['EYE_EXAM_FAILED', 'EYE_EXAM_SCHEDULED'], 'EYE_EXAM_SCHEDULED', actorOf(staff));
           await notifyCitizen(tx, r.citizenId, 'exams', messages.eyeExamScheduled(r.id, r.requestNo, displayDate(booked.date)));
         } else {
-          await transition(tx, r.id, ['EYE_EXAM_SCHEDULED', 'DRIVING_EXAM_FAILED'], 'DRIVING_EXAM_SCHEDULED', actorOf(staff));
+          await transition(tx, r.id, ['EYE_EXAM_SCHEDULED', 'DRIVING_EXAM_FAILED', 'DRIVING_EXAM_SCHEDULED'], 'DRIVING_EXAM_SCHEDULED', actorOf(staff));
           await notifyCitizen(tx, r.citizenId, 'exams', messages.drivingExamScheduled(r.id, r.requestNo, displayDate(booked.date)));
         }
         await audit(tx, staff.id, 'exam.assign', 'LicenseRequest', r.id, { slotId: slot.id });

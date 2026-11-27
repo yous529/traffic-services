@@ -31,6 +31,19 @@ abstract interface class UserRepository {
   Future<CitizenProfile> profile();
   Future<NotificationPrefs> notificationPrefs();
   Future<NotificationPrefs> updateNotificationPrefs(NotificationPrefs prefs);
+
+  /// Change phone, step 1: checks the password and sends a code to [newPhone].
+  /// Throws `wrongPassword`, or `conflict` when the number belongs to another account.
+  Future<void> requestPhoneChange(String newPhone, String password);
+
+  /// Change phone, step 2: the code sent to [newPhone]. Throws `wrongCode`.
+  Future<CitizenProfile> confirmPhoneChange(String newPhone, String code);
+
+  /// Identity corrections (name, national number, birth date) reviewed by the administration.
+  Future<List<ProfileCorrection>> myCorrections();
+
+  /// Throws `conflict` when a request is already pending, `validation` when nothing changes.
+  Future<ProfileCorrection> requestCorrection(CorrectionInput input);
 }
 
 abstract interface class LicenseRequestRepository {
@@ -38,6 +51,10 @@ abstract interface class LicenseRequestRepository {
   Future<LicenseRequest> get(String id);
   Future<LicenseRequest> submit(LicenseRequestDraft draft);
   Future<LicenseRequest> resubmit(String id, LicenseRequestDraft draft);
+
+  /// Cancels the current exam appointment; the administration sets a new one.
+  /// Throws `conflict` within 24 h of the exam or after two postponements.
+  Future<LicenseRequest> postponeExam(String id);
 }
 
 abstract interface class ExamRepository {

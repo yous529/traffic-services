@@ -6,8 +6,7 @@ import type {
   IncidentStatus,
   RequestStatus,
   StaffStatus,
-  ViolationStatus,
-} from './enums';
+  ViolationStatus, UnitStatus, CorrectionStatus } from './enums';
 
 /** Visual tone of a status — each tone maps to one design token. */
 export type Tone = 'primary' | 'success' | 'warning' | 'danger' | 'accent' | 'muted';
@@ -67,6 +66,16 @@ export const STATUS_MAP = {
     nearExpiry: { label: 'enums.validity.nearExpiry', tone: 'warning' },
     expired: { label: 'enums.validity.expired', tone: 'danger' },
   },
+  unit: {
+    AVAILABLE: { label: 'enums.unitStatus.AVAILABLE', tone: 'success' },
+    BUSY: { label: 'enums.unitStatus.BUSY', tone: 'warning' },
+    OFF_DUTY: { label: 'enums.unitStatus.OFF_DUTY', tone: 'muted' },
+  } satisfies Record<UnitStatus, StatusDef>,
+  correction: {
+    PENDING: { label: 'enums.correctionStatus.PENDING', tone: 'warning' },
+    APPROVED: { label: 'enums.correctionStatus.APPROVED', tone: 'success' },
+    REJECTED: { label: 'enums.correctionStatus.REJECTED', tone: 'danger' },
+  } satisfies Record<CorrectionStatus, StatusDef>,
   law: {
     active: { label: 'laws.active', tone: 'success' },
     disabled: { label: 'laws.disabled', tone: 'muted' },

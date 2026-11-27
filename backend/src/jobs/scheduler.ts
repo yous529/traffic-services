@@ -1,5 +1,6 @@
 import type { FastifyBaseLogger } from 'fastify';
 import type { Db } from '../db.js';
+import { assignWaitingIncidents } from '../services/dispatch.js';
 import { processScheduled } from '../services/licensing.js';
 
 /** Name of this job's MySQL named lock (GET_LOCK). */
@@ -18,6 +19,8 @@ export function startScheduler(db: Db, log: FastifyBaseLogger): () => void {
   const work = async () => {
     const started = Date.now();
     const result = await processScheduled(db);
+    const dispatched = await assignWaitingIncidents(db);
+    if (dispatched) log.info({ job: 'scheduler', dispatched }, 'waiting incidents assigned');
     lastSuccess = new Date();
     if (result.issued || result.expired || result.failed.length) {
       log.info({ job: 'scheduler', issued: result.issued, expired: result.expired, failed: result.failed.length, ms: Date.now() - started }, 'scheduled transitions');

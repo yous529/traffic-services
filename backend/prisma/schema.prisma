@@ -100,6 +100,19 @@ enum StaffKind {
   EMPLOYEE
 }
 
+/// Operational state of a patrol unit, used by automatic dispatch.
+enum UnitStatus {
+  AVAILABLE
+  BUSY
+  OFF_DUTY
+}
+
+enum CorrectionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum StaffStatus {
   ACTIVE
   SUSPENDED
@@ -145,6 +158,9 @@ model Citizen {
   sessionVersion  Int           @default(0)
   status          AccountStatus @default(PENDING)
   rejectionReason String?       @db.VarChar(500)
+  /// Set when the account is suspended (e.g. overdue unpaid violations).
+  suspensionReason String?      @db.VarChar(500)
+  suspendedAt     DateTime?
   failedLogins    Int           @default(0)
   lockedUntil     DateTime?
   prefRequests    Boolean       @default(true)
@@ -161,6 +177,7 @@ model Citizen {
   incidents     Incident[]
   notifications Notification[]
   resetTokens   PasswordResetToken[]
+  corrections   ProfileCorrection[]
 
   @@index([nationalId])
   @@index([phone])
@@ -170,11 +187,14 @@ model Citizen {
 }
 
 model Unit {
-  id    String @id @default(uuid())
-  name  String @unique
-  city  String
-  lat   Float
-  lng   Float
+  id     String     @id @default(uuid())
+  name   String     @unique
+  /// Tripoli area the unit covers (e.g. سوق الجمعة).
+  city   String
+  lat    Float
+  lng    Float
+  status UnitStatus @default(AVAILABLE)
+  statusChangedAt DateTime @default(now())
 
   staff       Staff[]
   incidents   Incident[]
@@ -202,6 +222,7 @@ model Staff {
   assignments         IncidentAssignment[]
   notifications       Notification[]
   auditEntries        AuditLog[]
+  reviewedCorrections ProfileCorrection[]
   @@index([unitId])
 }
 
@@ -343,6 +364,8 @@ model ExamBooking {
   resultAt     DateTime?
   recordedById String?
   recordedBy   Staff?         @relation(fields: [recordedById], references: [id])
+  /// Set when the citizen postponed this appointment (the seat was released).
+  cancelledAt  DateTime?
   createdAt    DateTime       @default(now())
 
   @@index([requestId])
@@ -473,6 +496,9 @@ model IncidentAssignment {
   byStaffId  String?
   byStaff    Staff?   @relation(fields: [byStaffId], references: [id])
   manual     Boolean
+  /// Automatic: the rule that chose the unit. Manual (reassignment): the operator's mandatory reason.
+  reason     String?  @db.VarChar(500)
+  distanceKm Float?
   at         DateTime @default(now())
 
   @@index([incidentId, at])
@@ -491,6 +517,8 @@ model Settings {
   birthCertValidityDays    Int
   emergencyNumber          String
   contactNumber            String
+  /// Days after which an unpaid violation is overdue (collections list).
+  paymentGraceDays         Int    @default(30)
 }
 
 model SmsTemplate {
@@ -558,4 +586,29 @@ model NumberSequence {
   name  String @id @db.VarChar(32)
   value BigInt
   step  Int    @default(1)
+}
+
+/// A citizen's request to correct identity data verified at account approval
+/// (name, national number, birth date). Applied only when an accounts officer approves it.
+model ProfileCorrection {
+  id              String           @id @default(uuid())
+  citizenId       String
+  citizen         Citizen          @relation(fields: [citizenId], references: [id])
+  firstName       String?
+  fatherName      String?
+  grandfatherName String?
+  familyName      String?
+  nationalId      String?
+  birthDate       DateTime?        @db.Date
+  reason          String           @db.VarChar(500)
+  status          CorrectionStatus @default(PENDING)
+  rejectionReason String?          @db.VarChar(500)
+  reviewedById    String?
+  reviewedBy      Staff?           @relation(fields: [reviewedById], references: [id])
+  reviewedAt      DateTime?
+  createdAt       DateTime         @default(now())
+
+  @@index([citizenId, createdAt])
+  @@index([status, createdAt])
+  @@index([reviewedById])
 }

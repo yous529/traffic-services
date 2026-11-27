@@ -26,7 +26,7 @@ class MockAccount {
   final String id;
   final PersonName name;
   final String nationalId;
-  final String phone;
+  String phone;
   final DateTime birthDate;
   final String city;
   String password;
@@ -59,7 +59,7 @@ class MockBackend {
   static const mockOtp = '123456';
   static const maxLoginAttempts = 5;
   static const lockDuration = Duration(minutes: 5);
-  static const centers = ['مركز طرابلس للفحص والامتحانات', 'مركز بنغازي للترخيص', 'مركز مصراتة للترخيص'];
+  static const centers = ['مركز طرابلس للفحص والامتحانات', 'مركز سوق الجمعة للترخيص', 'مركز أبو سليم للترخيص'];
 
   final accounts = <MockAccount>[];
   final requests = <String, List<LicenseRequest>>{};
@@ -70,6 +70,12 @@ class MockBackend {
   final laws = <LawArticle>[];
   final uploads = <String, UploadedFile>{};
   final otpTokens = <String, String>{};
+
+  /// Identity-correction requests per account (reviewed by the administration).
+  final corrections = <String, List<ProfileCorrection>>{};
+
+  /// Number of postponed appointments per request id and exam type.
+  final postponements = <String, int>{};
 
   AppSettings settings = const AppSettings(
     emergencyNumber: '1515',
@@ -243,17 +249,17 @@ class MockBackend {
     }
 
     const demoName = PersonName(first: 'محمد', father: 'علي', grandfather: 'سالم', family: 'الورفلي');
-    final demo = add('acc-1', demoName, '119980314527', '0912345678', DateTime(1998, 3, 14), 'طرابلس', AccountStatus.active);
+    final demo = add('acc-1', demoName, '119980314527', '0912345678', DateTime(1998, 3, 14), 'سوق الجمعة', AccountStatus.active);
     const dup = PersonName(first: 'أحمد', father: 'محمد', grandfather: 'علي', family: 'الترهوني');
-    add('acc-2', dup, '119950722110', '0921111111', DateTime(1995, 7, 22), 'مصراتة', AccountStatus.active);
-    add('acc-3', dup, '120010205874', '0942222222', DateTime(2001, 2, 5), 'الزاوية', AccountStatus.active);
+    add('acc-2', dup, '119950722110', '0921111111', DateTime(1995, 7, 22), 'أبو سليم', AccountStatus.active);
+    add('acc-3', dup, '120010205874', '0942222222', DateTime(2001, 2, 5), 'حي الأندلس', AccountStatus.active);
     add('acc-4', const PersonName(first: 'سالم', father: 'فرج', grandfather: 'مفتاح', family: 'الككلي'), '119990901236',
-        '0913333333', DateTime(1999, 9, 1), 'بنغازي', AccountStatus.pending);
+        '0913333333', DateTime(1999, 9, 1), 'عين زارة', AccountStatus.pending);
     add('acc-5', const PersonName(first: 'هدى', father: 'عبدالله', grandfather: 'ميلاد', family: 'البرعصي'), '220000417365',
-        '0924444444', DateTime(2000, 4, 17), 'البيضاء', AccountStatus.rejected,
+        '0924444444', DateTime(2000, 4, 17), 'قصر بن غشير', AccountStatus.rejected,
         reason: 'البيانات المدخلة لا تطابق السجل المدني');
     add('acc-6', const PersonName(first: 'خالد', father: 'عمر', grandfather: 'نوري', family: 'المنقوش'), '119870611452',
-        '0915555555', DateTime(1987, 6, 11), 'سبها', AccountStatus.suspended);
+        '0915555555', DateTime(1987, 6, 11), 'خلة الفرجان', AccountStatus.suspended);
 
     // Licences: an old A licence (expires in a few weeks → renewal is relevant).
     final oldIssue = DateTime(today.year - 10, today.month, today.day).add(const Duration(days: 20));
@@ -381,10 +387,10 @@ class MockBackend {
     final r1 = nextNumber();
     final r2 = nextNumber();
     violations[demo.id] = [
-      v('vio-1', 13, ago(5, 18), 'طرابلس — طريق المطار'),
-      v('vio-2', 41, ago(12, 8), 'طرابلس — شارع عمر المختار'),
-      v('vio-3', 51, ago(40, 13), 'طرابلس — شارع الجمهورية', receipt: r1),
-      v('vio-4', 42, ago(75, 17), 'الزاوية — الطريق الساحلي', receipt: r2),
+      v('vio-1', 13, ago(5, 18), 'أبو سليم — طريق المطار'),
+      v('vio-2', 41, ago(12, 8), 'سوق الجمعة — شارع عمر بن الخطاب'),
+      v('vio-3', 51, ago(40, 13), 'سوق الجمعة — طريق المعهد', receipt: r1),
+      v('vio-4', 42, ago(75, 17), 'حي الأندلس — الطريق الساحلي', receipt: r2),
     ];
     receipts[demo.id] = [
       PaymentReceipt(receiptNo: r1, violationNo: violations[demo.id]![2].violationNo, amount: 30, paidAt: ago(38, 11)),
@@ -417,9 +423,9 @@ class MockBackend {
     final today = Clock.today();
     officers.addAll([
       MockOfficer(id: 'off-1', fullName: 'الملازم أول عادل منصور الطاهر الزوي', employeeNo: '20100', password: 'Officer@2026',
-          unitName: 'دورية طرابلس 1', unitLocation: const GeoPoint(32.8925, 13.1802)),
+          unitName: 'دورية سوق الجمعة', unitLocation: const GeoPoint(32.8948, 13.2361)),
       MockOfficer(id: 'off-2', fullName: 'المساعد جمعة ميلاد فرج الدرسي', employeeNo: '20113', password: 'Officer@2026',
-          unitName: 'دورية بنغازي 1', unitLocation: const GeoPoint(32.1167, 20.0667)),
+          unitName: 'دورية أبو سليم', unitLocation: const GeoPoint(32.8429, 13.1872)),
     ]);
 
     // Licences in every status for the lookup screen.
@@ -456,17 +462,17 @@ class MockBackend {
     }
 
     add('تصادم بين سيارتين عند الإشارة الضوئية، وتوقف جزئي لحركة السير.', true, const GeoPoint(32.8790, 13.1960),
-        'طرابلس — طريق المطار قرب جسر الفرناج', IncidentStatus.newReport, 6, photos: 2);
+        'أبو سليم — طريق المطار قرب جسر الفرناج', IncidentStatus.newReport, 6, photos: 2, unit: 'دورية سوق الجمعة');
     add('انقلاب سيارة نقل خفيف على جانب الطريق، والسائق خارج المركبة.', false, const GeoPoint(32.8650, 13.2350),
-        'طرابلس — الطريق الدائري الثالث', IncidentStatus.newReport, 18, photos: 1);
+        'عين زارة — الطريق الدائري الثالث', IncidentStatus.newReport, 18, photos: 1, unit: 'دورية سوق الجمعة');
     add('اصطدام مركبة بحاجز الطريق بعد انزلاقها بسبب الأمطار.', false, const GeoPoint(32.9010, 13.2700),
-        'طرابلس — طريق الشط', IncidentStatus.newReport, 41);
+        'سوق الجمعة — طريق الشط', IncidentStatus.newReport, 41, unit: 'دورية سوق الجمعة');
     add('حادث دهس لأحد المشاة عند معبر غير منظم.', true, const GeoPoint(32.8830, 13.1700),
-        'طرابلس — شارع عمر المختار', IncidentStatus.inProgress, 75, unit: 'دورية طرابلس 1');
+        'سوق الجمعة — شارع عمر بن الخطاب', IncidentStatus.inProgress, 75, unit: 'دورية سوق الجمعة');
     add('تصادم متعدد بين ثلاث مركبات وازدحام شديد في الاتجاهين.', false, const GeoPoint(32.8500, 13.1500),
-        'طرابلس — طريق السواني', IncidentStatus.inProgress, 130, photos: 3, unit: 'دورية طرابلس 1');
+        'قصر بن غشير — طريق السواني', IncidentStatus.inProgress, 130, photos: 3, unit: 'دورية سوق الجمعة');
     add('سيارة متوقفة وسط الطريق بعد حادث بسيط، ولا توجد أضرار جسدية.', false, const GeoPoint(32.8872, 13.1913),
-        'طرابلس — شارع الجمهورية', IncidentStatus.closed, 400, unit: 'دورية طرابلس 1', note: 'تم سحب المركبة وفتح الطريق.');
+        'سوق الجمعة — طريق المعهد', IncidentStatus.closed, 400, unit: 'دورية سوق الجمعة', note: 'تم سحب المركبة وفتح الطريق.');
   }
 
   IncomingIncident incomingView(MockIncident i, GeoPoint from) => IncomingIncident(
